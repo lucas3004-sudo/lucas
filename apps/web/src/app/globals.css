@@ -1,102 +1,83 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
-@import "@fontsource-variable/sora";
-@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource-variable/source-serif-4/opsz.css";
 
 /*
- * ImmoPilot AI — jetons du design system (docs/design-system.md).
- * Les couleurs sont des variables CSS redéfinies en thème sombre ; les composants
- * n'utilisent QUE ces jetons (bg-surface, text-ink, border-line…), jamais de couleurs en dur.
+ * ImmoPilot — jetons du design system (docs/design-system.md, D-075).
+ * Direction « étude » : papier ivoire, encre, filets fins, une seule couleur d'accent (brique),
+ * titres en Source Serif 4, texte en Inter. Aucun dégradé, aucune lueur, aucun verre dépoli.
+ * Les composants n'utilisent QUE ces jetons (bg-surface, text-ink, border-line…), jamais de
+ * couleurs en dur. Contrastes calculés : texte ≥ 4,5:1, bordures de champ ≥ 3:1, dans les deux thèmes.
  */
 :root {
-  /* Palette « heure dorée » (D-059), la même que la page d'accueil : crème chaud, encre brune, terre cuite. */
-  --canvas: #f6f1eb;
-  --surface: #fffcf9;
-  --surface-muted: #f1e9e0;
-  --line: #e8dfd5;
-  --line-strong: #d6c8ba;
-  --ink: #1c1411;
-  --ink-muted: #66574f;
-  --ink-subtle: #6e5f57;
+  --canvas: #f6f4ef;
+  --surface: #fdfcf9;
+  --surface-muted: #efece6;
+  --line: #e2ded5;
+  --line-strong: #cdc7bb;
+  /* Bordure des champs de saisie : 3,4:1 sur la surface (WCAG 1.4.11). */
+  --control-line: #8f887c;
+  --ink: #1c1a17;
+  --ink-muted: #57524a;
+  --ink-subtle: #69635a;
 
-  --brand: #b13f20;
-  --brand-hover: #96331a;
-  --brand-soft: #fbe6dd;
+  --brand: #8e3420;
+  --brand-hover: #772a19;
+  --brand-soft: #f5e6df;
   --brand-ink: #ffffff;
-  --brand-text: #9c361a;
+  --brand-text: #8a321e;
 
-  --success: #0d6b50;
-  --success-soft: #e2f1e9;
-  --warning: #855000;
-  --warning-soft: #faeed6;
-  --danger: #b42318;
-  --danger-soft: #fdeae7;
-  --focus: #c2410c;
+  --success: #1d6b48;
+  --success-soft: #e3f0e8;
+  --warning: #7a5000;
+  --warning-soft: #f7eed9;
+  --danger: #a3261c;
+  --danger-soft: #f9e6e3;
+  --focus: #9a3a22;
 
-  --glow: 226 85 58;
-
-  /* Courbes d'animation (skills animate / apple-design) : sortie franche, déplacement à l'écran. */
+  /* Courbe d'animation : sortie franche, sans rebond. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --canvas: #0f0a08;
-    --surface: #18120f;
-    --surface-muted: #221a16;
-    --line: #2e2520;
-    --line-strong: #43372f;
-    --ink: #f6eee8;
-    --ink-muted: #bcaea5;
-    --ink-subtle: #a99b93;
+    --canvas: #121110;
+    --surface: #1a1917;
+    --surface-muted: #242220;
+    --line: #302d29;
+    --line-strong: #47433d;
+    --control-line: #756f65;
+    --ink: #f2efe9;
+    --ink-muted: #b8b1a6;
+    --ink-subtle: #a59e93;
 
-    --brand: #f0896b;
-    --brand-hover: #f49c80;
-    --brand-soft: #36190f;
-    --brand-ink: #1c1411;
-    --brand-text: #ffab8f;
+    --brand: #df9478;
+    --brand-hover: #e8a88f;
+    --brand-soft: #36211a;
+    --brand-ink: #1c1a17;
+    --brand-text: #eda88e;
 
-    --success: #4cc59c;
-    --success-soft: #10261c;
-    --warning: #e8b35a;
-    --warning-soft: #2b200f;
-    --danger: #f2877e;
-    --danger-soft: #2e1512;
-    --focus: #ff9a7a;
+    --success: #5fc196;
+    --success-soft: #12291e;
+    --warning: #e2b265;
+    --warning-soft: #2d2413;
+    --danger: #f08b80;
+    --danger-soft: #321916;
+    --focus: #eda88e;
   }
-}
-
-/* Zone « nuit » (barre latérale) : mêmes jetons, valeurs sombres, quel que soit le thème. */
-.night {
-  --canvas: #0f0a08;
-  --surface: #0f0a08;
-  --surface-muted: #1d1512;
-  --line: #2a211c;
-  --line-strong: #43372f;
-  --ink: #f6eee8;
-  --ink-muted: #bcaea5;
-  --ink-subtle: #a99b93;
-  --brand: #f0896b;
-  --brand-hover: #f49c80;
-  --brand-soft: #3a1d13;
-  --brand-ink: #1c1411;
-  --brand-text: #ffb79e;
-  --focus: #ff9a7a;
-  background-color: var(--canvas);
-  color: var(--ink);
 }
 
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Sora Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  /* Titres : un caractère à empattements sobre, droit (jamais d'italique décorative). */
+  --font-display: "Source Serif 4 Variable", ui-serif, Georgia, "Times New Roman", serif;
 
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-control-line: var(--control-line);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-ink-subtle: var(--ink-subtle);
@@ -113,47 +94,56 @@
   --color-danger-soft: var(--danger-soft);
   --color-focus: var(--focus);
 
-  /* Site public (page d'accueil) : couleurs définies dans _site/site.css, sous .site. */
-  --color-s-bg: var(--s-bg);
-  --color-s-bg-2: var(--s-bg-2);
-  --color-s-ink: var(--s-ink);
-  --color-s-muted: var(--s-muted);
-  --color-s-line: var(--s-line);
-  --color-s-acc-ink: var(--s-acc-ink);
-  --color-s-night: var(--s-night);
-
-  --radius-card: 20px;
-  --radius-control: 12px;
-  --shadow-card: 0 1px 2px rgb(60 30 20 / 0.04), 0 10px 30px -18px rgb(60 30 20 / 0.22);
-  --shadow-pop: 0 18px 40px -12px rgb(60 30 20 / 0.28);
+  /* Arrondis discrets : un document, pas une application de démonstration. */
+  --radius-card: 10px;
+  --radius-control: 7px;
+  --radius-tag: 5px;
+  /* Une seule profondeur : un filet. L'ombre est réservée à ce qui flotte (menus, bulles). */
+  --shadow-card: 0 1px 0 rgb(28 26 23 / 0.03);
+  --shadow-pop: 0 10px 30px -12px rgb(28 26 23 / 0.28), 0 0 0 1px rgb(28 26 23 / 0.06);
 }
 
 html {
   color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  /* Lueur chaude très légère en haut de page, comme sur la page d'accueil. */
-  background:
-    radial-gradient(900px 420px at 88% -8%, rgb(var(--glow) / 0.09), transparent 70%),
-    radial-gradient(700px 380px at 0% 0%, rgb(236 150 60 / 0.06), transparent 70%),
-    var(--canvas);
-  background-attachment: fixed;
+  background: var(--canvas);
   color: var(--ink);
   font-family: var(--font-sans);
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Données chiffrées : chiffres de largeur fixe pour l'alignement en colonnes. */
 h1,
 h2,
 h3 {
   text-wrap: balance;
 }
 
+p {
+  text-wrap: pretty;
+}
+
+/* Données chiffrées : chiffres de largeur fixe pour l'alignement en colonnes. */
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Les surfaces du navigateur suivent la palette : sélection, curseur, soulignés. */
+::selection {
+  background: color-mix(in srgb, var(--brand) 22%, transparent);
+  color: var(--ink);
+}
+input,
+textarea {
+  caret-color: var(--brand);
+}
+a {
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: from-font;
 }
 
 @media print {
@@ -168,41 +158,29 @@ h3 {
 }
 
 /* ------------------------------------------------------------------------------------------
- * Animations du logiciel (D-059). Courtes (≤ 350 ms) parce qu'on les voit cent fois par jour :
- * entrée de page en vague brève, pression des boutons, ouverture des menus, barres qui se
- * remplissent. Rien ne bloque le clic ; tout est coupé si l'utilisateur réduit les mouvements.
+ * Animations du logiciel (D-059, allégées par D-075). Un outil utilisé toute la journée ne
+ * rejoue pas de spectacle à chaque page : un fondu très court à l'arrivée, la pression des
+ * boutons, l'ouverture du menu, les barres de consommation. Rien ne bloque le clic ; tout est
+ * coupé si l'utilisateur réduit les mouvements.
  * ------------------------------------------------------------------------------------------ */
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
   }
 }
-.page-in > * {
-  /* « backwards » : aucun effet une fois l'animation finie (pas de transformation résiduelle). */
-  animation: page-in 340ms var(--ease-out) backwards;
-}
-.page-in > *:nth-child(2) {
-  animation-delay: 40ms;
-}
-.page-in > *:nth-child(3) {
-  animation-delay: 75ms;
-}
-.page-in > *:nth-child(4) {
-  animation-delay: 105ms;
-}
-.page-in > *:nth-child(n + 5) {
-  animation-delay: 130ms;
+.page-in {
+  /* « backwards » : aucun effet une fois l'animation finie. */
+  animation: page-in 160ms ease-out backwards;
 }
 
 @keyframes pop-in {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.98);
+    transform: translateY(-2px);
   }
 }
 .pop-in {
-  animation: pop-in 220ms var(--ease-out) backwards;
+  animation: pop-in 180ms var(--ease-out) backwards;
 }
 
 @keyframes bar-in {
@@ -212,7 +190,7 @@ h3 {
 }
 .bar-in {
   transform-origin: left center;
-  animation: bar-in 600ms var(--ease-out) 120ms backwards;
+  animation: bar-in 500ms var(--ease-out) 100ms backwards;
 }
 
 /* Menu mobile : il s'ouvre en douceur là où le navigateur sait animer la hauteur. */
@@ -223,8 +201,8 @@ h3 {
   block-size: 0;
   overflow: clip;
   transition:
-    block-size 280ms var(--ease-out),
-    content-visibility 280ms allow-discrete;
+    block-size 220ms var(--ease-out),
+    content-visibility 220ms allow-discrete;
 }
 .menu-details[open]::details-content {
   block-size: auto;
@@ -235,7 +213,7 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-in > *,
+  .page-in,
   .pop-in,
   .bar-in {
     animation: none;

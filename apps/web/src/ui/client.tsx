@@ -84,7 +84,7 @@ export function CopyField({ value, label }: { value: string; label: string }) {
         aria-label={label}
         value={value}
         onFocus={(e) => e.currentTarget.select()}
-        className="h-10 min-w-0 flex-1 rounded-[var(--radius-control)] border border-line-strong bg-surface-muted px-3 font-mono text-xs text-ink"
+        className="h-10 min-w-0 flex-1 rounded-[var(--radius-control)] border border-control-line bg-surface-muted px-3 font-mono text-xs text-ink"
       />
       <button
         type="button"

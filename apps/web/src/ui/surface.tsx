@@ -13,7 +13,7 @@ export function CardHeader({ title, description, action }: { title: string; desc
   return (
     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-4">
       <div className="min-w-0">
-        <h2 className="font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">{title}</h2>
+        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
         {description ? <p className="mt-0.5 text-[13px] text-ink-muted">{description}</p> : null}
       </div>
       {action}
@@ -27,12 +27,13 @@ export function CardBody({ children, className }: { children: ReactNode; classNa
 
 export function PageHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-5">
       <div className="min-w-0">
-        <h1 className="font-display text-[28px] font-semibold leading-tight tracking-[-0.035em] text-ink sm:text-[32px]">{title}</h1>
-        {description ? <p className="mt-1 max-w-2xl text-sm text-ink-muted">{description}</p> : null}
+        <h1 className="font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.012em] text-ink sm:text-[32px]">{title}</h1>
+        {description ? <p className="mt-1.5 max-w-2xl text-sm text-ink-muted">{description}</p> : null}
       </div>
-      {actions ? <div className="flex gap-2">{actions}</div> : null}
+      {/* Plusieurs actions passent à la ligne au lieu de déborder (page d'un bien : 7 boutons). */}
+      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </header>
   );
 }
@@ -48,7 +49,7 @@ const tones: Record<Tone, string> = {
 
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: Tone }) {
   return (
-    <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium", tones[tone])}>
+    <span className={cn("inline-flex items-center whitespace-nowrap rounded-[var(--radius-tag)] px-1.5 py-0.5 text-xs font-medium", tones[tone])}>
       {children}
     </span>
   );
