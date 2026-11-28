@@ -46,6 +46,58 @@ Classement : **P1** nuit nettement à la confiance ou à l'usage ; **P2** clich�
 - Les états rares : essai expiré, paiement en retard, lecture seule.
 - Les 20 autres pages du logiciel n'ont pas été capturées une par une ; elles héritent des mêmes jetons et composants.
 
-## La correction qui change le plus de choses
+## La correction qui change le plus de choses (recommandation de l'audit)
 
 Retirer la scène animée et la maquette de la page d'accueil, et les remplacer par de vraies captures du logiciel actuel, présentées à plat avec un texte factuel.
+
+## Ce qui a été changé (décision D-075)
+
+Direction retenue : **une « étude » moderne**. Papier ivoire, encre, filets fins, une seule couleur d'accent (brique), petits arrondis, titres dans une police à empattements droite (Source Serif 4), texte en Inter. C'est le langage des notaires, des banques privées et des agences de standing, que les gérants connaissent.
+
+1. **Les bases (couleurs, polices, formes)** : plus de lueur derrière les pages, plus de dégradé ni de verre dépoli ; arrondis réduits (cartes 10 px, boutons 7 px, plus de pilules) ; bordure des champs de saisie plus visible (contraste 3:1 au lieu de 1,6:1) ; contrastes recalculés dans les deux thèmes. Sora et Instrument Serif sont retirées.
+2. **La coque du logiciel** : barre latérale claire, du même papier que la page, séparée par un filet ; menu plus compact (la section « Agence » tient à l'écran) ; icônes « étincelles » remplacées (bulle de discussion pour l'assistant, point d'interrogation pour l'aide) ; bouton « Besoin d'aide ? » discret, avec une marge en bas de chaque page pour qu'il ne cache plus de commande ; nom « ImmoPilot » sans « AI », comme sur le site.
+3. **La page d'accueil** : scène animée, maquette, lueurs, compteurs et cartes en bascule supprimés. À la place : un titre qui dit ce qu'est le produit et pour qui ; quatre faits vérifiables (essai, prix, données, accès) ; de vraies captures du logiciel actuel, en clair et en sombre, avec une agence nommée « Agence de démonstration » ; « Ce que fait ImmoPilot » en trois parties concrètes ; « Et aussi » ; un tableau « D'où viennent les chiffres » ; les tarifs à plat ; des questions aux réponses exactes.
+4. **Les textes publics vérifiés un par un** : « 100 % de vos données exportables » supprimé ; la réponse sur l'export dit ce qu'il contient vraiment, et que les photos n'y sont pas encore ; « bientôt » n'apparaît que si l'IA est réellement éteinte ; la question sur l'IA décrit ce qui existe (assistant, rédaction et analyse des annonces, modèle Claude d'Anthropic, aucune coordonnée de contact transmise) ; « assistant IA » au lieu de « Copilot » ; « simulateur d'investissement » au lieu d'« Investment Studio » ; le nombre d'utilisateurs par formule et le prix « à partir de » sont calculés à partir des formules elles-mêmes.
+5. **Connexion, inscription, estimation publique, abonnement** : panneau de présentation clair et factuel, titres droits (« Estimez votre bien », puis « Gratuit, sans engagement »), plus de flou ni de soulèvement au survol.
+6. **Pages du logiciel** : titres de page en Source Serif avec un filet dessous ; les boutons de la page d'un bien passent à la ligne au lieu de déborder ; prénom et « IA » sans italique ; chiffres en Inter alignés ; plus d'animation d'entrée en vague (un fondu de 160 ms).
+
+Aucune fonction n'a été retirée, aucune règle métier ni migration n'a été touchée.
+
+## Avant / après
+
+Mêmes écrans, même compte de démonstration, en haute définition. Dossiers : `docs/captures/design-2026-11/avant/` et `docs/captures/design-2026-11/apres/`.
+
+| Écran | Avant | Après |
+|---|---|---|
+| Accueil, haut de page | [avant](../captures/design-2026-11/avant/01-accueil-haut.jpg) | [après](../captures/design-2026-11/apres/01-accueil-haut.jpg) |
+| Accueil, deux écrans plus bas | [avant](../captures/design-2026-11/avant/01b-accueil-defilement.jpg) (scène animée) | [après](../captures/design-2026-11/apres/01b-accueil-defilement.jpg) |
+| Accueil, le logiciel | [avant](../captures/design-2026-11/avant/02-accueil-logiciel.jpg) (captures périmées) | [après](../captures/design-2026-11/apres/02-accueil-logiciel.jpg) |
+| Accueil, fonctions / données | [avant](../captures/design-2026-11/avant/03-accueil-fonctions.jpg) | [après](../captures/design-2026-11/apres/03-accueil-donnees.jpg) |
+| Accueil, tarifs | [avant](../captures/design-2026-11/avant/04-accueil-tarifs.jpg) | [après](../captures/design-2026-11/apres/04-accueil-tarifs.jpg) |
+| Accueil, questions | [avant](../captures/design-2026-11/avant/05-accueil-questions.jpg) | [après](../captures/design-2026-11/apres/05-accueil-questions.jpg) |
+| Accueil, page entière | [avant](../captures/design-2026-11/avant/00-accueil-page-entiere.jpg) | [après](../captures/design-2026-11/apres/00-accueil-page-entiere.jpg) |
+| Accueil, téléphone | [avant](../captures/design-2026-11/avant/09-accueil-mobile.jpg) | [après](../captures/design-2026-11/apres/09-accueil-mobile.jpg) |
+| Accueil, thème sombre | [avant](../captures/design-2026-11/avant/10-accueil-sombre.jpg) | [après](../captures/design-2026-11/apres/10-accueil-sombre.jpg) |
+| Connexion | [avant](../captures/design-2026-11/avant/06-connexion.jpg) | [après](../captures/design-2026-11/apres/06-connexion.jpg) |
+| Connexion, sombre | [avant](../captures/design-2026-11/avant/11-connexion-sombre.jpg) | [après](../captures/design-2026-11/apres/11-connexion-sombre.jpg) |
+| Inscription | [avant](../captures/design-2026-11/avant/07-inscription.jpg) | [après](../captures/design-2026-11/apres/07-inscription.jpg) |
+| Estimation publique | [avant](../captures/design-2026-11/avant/08-estimation-publique.jpg) | [après](../captures/design-2026-11/apres/08-estimation-publique.jpg) |
+| Logiciel, accueil | [avant](../captures/design-2026-11/avant/20-logiciel-accueil.jpg) | [après](../captures/design-2026-11/apres/20-logiciel-accueil.jpg) |
+| Logiciel, liste des biens | [avant](../captures/design-2026-11/avant/21-logiciel-biens.jpg) | [après](../captures/design-2026-11/apres/21-logiciel-biens.jpg) |
+| Logiciel, page d'un bien | [avant](../captures/design-2026-11/avant/22-logiciel-bien.jpg) (boutons qui débordent, aide qui cache) | [après](../captures/design-2026-11/apres/22-logiciel-bien.jpg) |
+| Logiciel, fiche et analyse | [avant](../captures/design-2026-11/avant/23-logiciel-fiche.jpg) | [après](../captures/design-2026-11/apres/23-logiciel-fiche.jpg) |
+| Logiciel, carte | [avant](../captures/design-2026-11/avant/24-logiciel-carte.jpg) | [après](../captures/design-2026-11/apres/24-logiciel-carte.jpg) |
+| Logiciel, prospection | [avant](../captures/design-2026-11/avant/25-logiciel-prospection.jpg) | [après](../captures/design-2026-11/apres/25-logiciel-prospection.jpg) |
+| Logiciel, contacts | [avant](../captures/design-2026-11/avant/26-logiciel-contacts.jpg) | [après](../captures/design-2026-11/apres/26-logiciel-contacts.jpg) |
+| Logiciel, accueil sombre | [avant](../captures/design-2026-11/avant/30-logiciel-accueil-sombre.jpg) | [après](../captures/design-2026-11/apres/30-logiciel-accueil-sombre.jpg) |
+| Logiciel, fiche sombre | [avant](../captures/design-2026-11/avant/31-logiciel-fiche-sombre.jpg) | [après](../captures/design-2026-11/apres/31-logiciel-fiche-sombre.jpg) |
+| Logiciel, téléphone | [avant](../captures/design-2026-11/avant/32-logiciel-mobile.jpg) | [après](../captures/design-2026-11/apres/32-logiciel-mobile.jpg) |
+
+Sur les captures du logiciel, les bandeaux « Essai gratuit » et « activez la double authentification » sont visibles : c'est l'état réel d'un compte en essai. Ils sont masqués sur les captures de la page d'accueil (un abonné ne les voit pas).
+
+## Ce qui reste à faire
+
+- Faire valider la direction par le fondateur sur les captures avant/après (en particulier la barre latérale claire, qui remplace la barre sombre).
+- Refaire les captures de la page d'accueil (`apps/web/public/accueil/`) à chaque changement visible de l'interface.
+- Passer en revue, écran par écran, les 20 pages du logiciel qui n'ont pas été capturées (elles héritent du nouveau style, mais certaines ont des réglages propres : tableaux, agenda, investissement).
+- Vérifier sur Safari et sur un vrai téléphone.

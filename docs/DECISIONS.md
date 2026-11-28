@@ -502,7 +502,7 @@ Statuts possibles : **Acceptée**, **Modifiée**, **Reportée**, **Refusée**, *
 - **Coût** : commission Stripe par paiement (environ 1,5 % + 0,25 € par carte européenne standard selon sa page de tarifs, à vérifier dans le tableau de bord). Aucun abonnement fixe.
 
 ## D-058 — Page d'accueil refaite : scène animée au défilement, verre dépoli, ambiance « heure dorée »
-- **Date** : 2026-11-23 · **Statut** : Acceptée (demande du fondateur : un site « comme iko-os », puis comme le SaaS montré dans une vidéo TikTok d'agence web, « où tout se transforme » au défilement, avec les skills Apple)
+- **Date** : 2026-11-23 · **Statut** : **Révisée par D-075** (style « étude », sans animation de spectacle) ; Acceptée à l'origine (demande du fondateur : un site « comme iko-os », puis comme le SaaS montré dans une vidéo TikTok d'agence web, « où tout se transforme » au défilement, avec les skills Apple)
 - **Décision** :
   - **scène d'ouverture collante** : le titre s'efface, la fenêtre du logiciel « s'allume » (ouverture en cercle, du flou vers le net) puis se transforme au fil du défilement : carte → analyse (les courbes se déforment de 1 à 5 ans) → acquéreurs → mandats ; la couleur d'accent glisse d'une étape à l'autre ;
   - le défilement est converti en quelques variables CSS (aucun rendu React pendant le défilement) ; seules la transparence, la position et l'échelle sont animées, plus un flou court entre deux états ;
@@ -516,7 +516,7 @@ Statuts possibles : **Acceptée**, **Modifiée**, **Reportée**, **Refusée**, *
 - **Inspiration, pas copie** : ni le nom, ni les textes, ni la marque des sites d'inspiration ne sont repris ; palette et contenus propres à ImmoPilot.
 
 ## D-059 — Le même style et les mêmes animations dans tout le logiciel
-- **Date** : 2026-11-23 · **Statut** : Acceptée (demande du fondateur : « que tout le site soit animé comme ça », avec des animations pas trop longues)
+- **Date** : 2026-11-23 · **Statut** : **Révisée par D-075** ; Acceptée à l'origine (demande du fondateur : « que tout le site soit animé comme ça », avec des animations pas trop longues)
 - **Décision** :
   - **une seule palette** pour la page d'accueil et le logiciel : crème chaud, encre brune, terre cuite ; thème sombre « nuit » chaude ;
   - **barre latérale et menu mobile « nuit »** avec une lueur chaude, comme le haut de la page d'accueil ;
@@ -723,3 +723,21 @@ Statuts possibles : **Acceptée**, **Modifiée**, **Reportée**, **Refusée**, *
 - **Réponse** : la casse a été vue grâce à une vérification à l'écran, puis corrigée. Le test de la carte contrôle désormais que le moteur démarre ; il a été vu en échec sans la correction.
 - **Révision** : quand MapLibre fournira un moyen intégré de publier son moteur avec Next.js.
 
+
+## D-075 — Un style sobre d'« étude » : le site et le logiciel cessent de « faire IA »
+- **Date** : 2026-11-28 · **Statut** : Acceptée (demande du fondateur : « Le SaaS fait vraiment IA à fond. Il est beau, il y a des bons trucs, mais il fait beaucoup trop IA. » ; il veut un site plus fini, plus professionnel, pour des gérants d'agence qui doivent lui confier leurs clients et leurs mandats). Révise D-058 et D-059.
+- **Contexte** : audit du 28 novembre ([rapport](design/audit-design-2026-11.md), captures dans `docs/captures/design-2026-11/`). Constats principaux :
+  - page d'accueil : scène animée de 5,6 écrans, maquette aux exemples inventés (dont une recherche « ⌘K » qui n'existe pas), lueurs, verre dépoli, mot en italique décoratif dans chaque titre, compteurs, captures périmées (ancien style, adresse e-mail de test visible) sous le titre « Vos vrais écrans » ;
+  - logiciel : barre latérale « nuit » avec lueur, étincelles, boutons en pilule, grands arrondis ; le bouton d'aide flottant cachait des commandes, la rangée de boutons de la page d'un bien débordait ;
+  - textes : formules creuses, « Copilot » sur le site et « Assistant IA » dans le logiciel, « bientôt » écrit en dur, « 100 % de vos données exportables » alors que l'export ne contient pas les photos.
+- **Décision** :
+  - **une direction « étude »** pour le site et le logiciel : papier ivoire, encre, filets fins, une seule couleur d'accent (brique, plus sombre que l'ancienne terre cuite), arrondis de 5 à 10 px, une seule profondeur (le filet) ; plus aucun dégradé, aucune lueur, aucun verre dépoli ;
+  - **typographie** : titres en Source Serif 4 (police libre, hébergée par le site comme les autres), droits, jamais en italique décorative ; tout le reste en Inter ; chiffres alignés. Sora et Instrument Serif sont retirées ;
+  - **mouvement** : plus de scène au défilement, de bascule 3D ni de compteur. Dans le logiciel, l'arrivée sur une page est un fondu de 160 ms ; restent la pression des boutons, l'ouverture du menu et des questions, les barres de consommation. Tout est coupé si l'appareil demande moins de mouvement ;
+  - **page d'accueil réécrite** : un titre qui dit ce qu'est le produit et pour qui ; une fiche de quatre faits (essai, prix, données, accès) ; de vraies captures du logiciel actuel (agence nommée « Agence de démonstration », ventes DVF réelles, versions claire et sombre) ; une section « D'où viennent les chiffres » ; tarifs à plat ; questions exactes (contenu réel de l'export, IA décrite selon qu'elle est allumée ou non) ;
+  - **logiciel** : barre latérale claire et plate, menu plus compact, bouton d'aide discret avec une marge basse pour qu'il ne recouvre plus rien, en-têtes qui passent à la ligne ; aucune fonction retirée, aucune donnée ni règle métier touchée ;
+  - **noms** : « ImmoPilot » partout à l'écran (le nom du produit dans la documentation et l'émetteur de la double authentification ne changent pas, pour ne pas dérouter les applications déjà configurées), « assistant IA » au lieu de « Copilot », « simulateur d'investissement » au lieu d'« Investment Studio » ;
+  - **accessibilité** : contrastes recalculés dans les deux thèmes (texte au moins 4,5:1) et bordure des champs à 3:1 (elle était à 1,6:1).
+- **Objection du Devil's Advocate** : le fondateur avait lui-même demandé ce style (D-058, D-059 : « comme iko-os », « que tout soit animé »). Le défaire en entier, c'est jeter un travail validé ; un site sans animation risque de paraître fade face aux concurrents, et une police à empattements peut faire « vieillot » auprès d'agents plus jeunes.
+- **Réponse** : le fondateur juge aujourd'hui le résultat « beaucoup trop IA » ; c'est sa demande la plus récente qui l'emporte. Ce qui faisait la valeur des anciennes décisions est gardé : une seule palette pour le site et le logiciel, le thème sombre, le respect des mouvements réduits, l'audit d'accessibilité sur toutes les pages. La police à empattements n'est utilisée que pour les titres, droite et sans fioriture : c'est le code des notaires, des banques privées et des agences de standing, que la cible connaît. Tout passe par des jetons : revenir en arrière ou ajuster une couleur se fait en un endroit.
+- **Révision** : si le fondateur, après avoir vu les captures avant/après, veut garder une part de l'ancienne ambiance (par exemple la barre latérale sombre), ou si les premières agences testées trouvent le site trop austère.
