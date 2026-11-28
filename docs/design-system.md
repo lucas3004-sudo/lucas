@@ -23,6 +23,7 @@
 | `ink` / `ink-muted` / `ink-subtle` | Texte principal, secondaire, discret | #1c1411 / #66574f / #6e5f57 | #f6eee8 / #bcaea5 / #a99b93 |
 | `brand` / `brand-text` | Terre cuite (accents, liens, éléments actifs) | #b13f20 / #9c361a | #f0896b / #ffab8f |
 | `success` / `warning` / `danger` | États | vert / ambre / rouge, chacun avec une variante `-soft` pour les fonds | — |
+| `viz-1` / `viz-2` | Séries des graphiques (D-074) ; validées par le script du skill dataviz (daltonisme, contraste) | #b13f20 / #257de0 | #e8714f / #338ced |
 
 - **Zone « nuit »** (classe `.night`) : mêmes jetons en valeurs sombres, quel que soit le thème. Utilisée pour la barre latérale, le menu mobile et la formule mise en avant.
 - **Boutons** : en pilule ; le bouton principal est à l'encre (sombre en thème clair, clair en thème sombre).

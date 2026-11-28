@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { VisitBeacon } from "../../_site/visit-beacon";
 import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = { title: "Connexion" };
@@ -9,6 +10,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const invitationQuery = invitation ? `?invitation=${encodeURIComponent(invitation)}` : "";
   return (
     <>
+      <VisitBeacon />
       <h1 className="text-2xl font-semibold tracking-tight text-ink">Connexion</h1>
       <p className="mt-1.5 text-sm text-ink-muted">Accédez à l&apos;espace de votre agence.</p>
       <div className="mt-8">

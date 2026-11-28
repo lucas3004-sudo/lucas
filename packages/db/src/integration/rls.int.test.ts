@@ -1044,3 +1044,228 @@ describe("prospection (migration 0027)", () => {
       expect(await count(c, "app.properties", "prospection_status IS NOT NULL")).toBe(0));
   });
 });
+
+describe("tableau de bord du fondateur (migration 0029)", () => {
+  const founder = randomUUID();
+  const hash = (n: number) => n.toString(16).padStart(64, "0");
+  const slugA = `agence-a-${A}`;
+  const record = (path: string | null, referrer: string | null, visitor: string | null) =>
+    pool.query("SELECT ops.record_visit($1, $2, $3) AS ok", [path, referrer, visitor]).then((r) => r.rows[0].ok as boolean);
+  /** Statistiques demandées par un utilisateur (app.user_id), comme le fait le site. */
+  const stats = async (days: number, userId: string | null = founder) => {
+    const c = await pool.connect();
+    try {
+      await c.query("BEGIN");
+      if (userId) await c.query("SELECT set_config('app.user_id', $1, true)", [userId]);
+      const data = (await c.query("SELECT ops.platform_stats($1) AS s", [days])).rows[0].s;
+      // Le repère qui ouvre les tables au comptage est effacé à la fin de la fonction.
+      const flag = (await c.query("SELECT current_setting('ops.platform_stats', true) AS f")).rows[0].f;
+      await c.query("COMMIT");
+      return { data, flag };
+    } catch (error) {
+      await c.query("ROLLBACK");
+      throw error;
+    } finally {
+      c.release();
+    }
+  };
+  const ownVisits = (visitor: string) =>
+    owner.query("SELECT day::text, path, referrer_host FROM ops.site_visits WHERE visitor_hash = $1 ORDER BY id", [visitor]).then((r) => r.rows);
+
+  beforeAll(async () => {
+    await owner.query(
+      `INSERT INTO iam."user" (id, name, email, "emailVerified", "twoFactorEnabled") VALUES ($1, 'Fondateur', $2, true, true)`,
+      [founder, `fondateur-${founder}@test.invalid`],
+    );
+  });
+  afterAll(async () => {
+    await owner.query(`DELETE FROM iam."user" WHERE id = $1`, [founder]);
+    await owner.query(`DELETE FROM ops.site_visits WHERE visitor_hash LIKE '00000000%'`);
+  });
+
+  it("visites : seules les pages publiques connues sont comptées, avec l'hôte d'origine seulement", async () => {
+    expect(await record("/", "google.com", hash(1))).toBe(true);
+    expect(await record("/connexion", null, hash(1))).toBe(true);
+    expect(await record(`/estimer/${slugA}`, "linkedin.com", hash(1))).toBe(true);
+    expect(await ownVisits(hash(1))).toEqual([
+      { day: expect.any(String), path: "/", referrer_host: "google.com" },
+      { day: expect.any(String), path: "/connexion", referrer_host: null },
+      { day: expect.any(String), path: `/estimer/${slugA}`, referrer_host: "linkedin.com" },
+    ]);
+    for (const path of ["/app", "/app/contacts", "/fondateur", "/estimer/agence-inconnue-0000", "//exemple.fr", "/connexion?x=1", null]) {
+      await expect(record(path, null, hash(2))).rejects.toMatchObject({ code: "22023" });
+    }
+    for (const referrer of ["https://www.google.com/search?q=nom", "google", "a".repeat(101) + ".fr", "Google.com"]) {
+      await expect(record("/", referrer, hash(2))).rejects.toMatchObject({ code: "22023" });
+    }
+    for (const visitor of ["192.168.1.1", "x".repeat(64), null]) {
+      await expect(record("/", null, visitor)).rejects.toMatchObject({ code: "22023" });
+    }
+    expect(await ownVisits(hash(2))).toEqual([]);
+  });
+
+  it("le site ne lit ni n'écrit la table des visites, même dans le contexte d'une agence", async () => {
+    await expectDenied(pool.query("SELECT count(*) FROM ops.site_visits"));
+    await expectDenied(pool.query("INSERT INTO ops.site_visits (day, path, visitor_hash) VALUES (current_date, '/', $1)", [hash(3)]));
+    await expectDenied(pool.query("DELETE FROM ops.site_visits"));
+    await expectDenied(withTenant(pool, { orgId: A, userId: users.gerantA }, (_db, c) => c.query("SELECT * FROM ops.site_visits")));
+    await expectDenied(withTenant(pool, { orgId: A, userId: users.gerantA }, (_db, c) => c.query("UPDATE ops.site_visits SET path = '/'")));
+    const { rows } = await owner.query(`
+      SELECT c.relrowsecurity AS enabled, c.relforcerowsecurity AS forced,
+             (SELECT count(*)::int FROM information_schema.role_table_grants g
+              WHERE g.grantee IN ('app_user', 'PUBLIC') AND g.table_schema = 'ops' AND g.table_name = 'site_visits') AS grants
+      FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'ops' AND c.relname = 'site_visits'`);
+    expect(rows).toEqual([{ enabled: true, forced: true, grants: 0 }]);
+    // Contrôle positif : la fonction, elle, enregistre.
+    expect(await record("/", null, hash(3))).toBe(true);
+    expect((await ownVisits(hash(3))).length).toBe(1);
+  });
+
+  it("au-delà de 300 pages vues dans la journée pour une même empreinte, plus rien n'est compté", async () => {
+    await owner.query(
+      `INSERT INTO ops.site_visits (day, path, visitor_hash) SELECT (now() AT TIME ZONE 'Europe/Paris')::date, '/', $1 FROM generate_series(1, 300)`,
+      [hash(4)],
+    );
+    expect(await record("/", null, hash(4))).toBe(false);
+    expect((await ownVisits(hash(4))).length).toBe(300);
+    expect(await record("/", null, hash(5))).toBe(true);
+  });
+
+  it("RGPD : les visites de plus de 13 mois sont effacées au prochain envoi", async () => {
+    await owner.query(
+      `INSERT INTO ops.site_visits (day, path, visitor_hash, created_at) VALUES
+         ((now() AT TIME ZONE 'Europe/Paris')::date - interval '14 months', '/', $1, now() - interval '14 months'),
+         ((now() AT TIME ZONE 'Europe/Paris')::date - interval '12 months', '/', $2, now() - interval '12 months')`,
+      [hash(6), hash(7)],
+    );
+    expect(await record("/", null, hash(8))).toBe(true);
+    expect(await ownVisits(hash(6))).toEqual([]);
+    expect((await ownVisits(hash(7))).length).toBe(1);
+  });
+
+  it("statistiques : réservées à un compte avec double authentification, sur 7, 30 ou 90 jours", async () => {
+    await expect(stats(30, null)).rejects.toMatchObject({ code: "42501" });
+    await expect(stats(30, users.gerantA)).rejects.toMatchObject({ code: "42501" });
+    await expect(pool.query("SELECT ops.platform_stats(30)")).rejects.toMatchObject({ code: "42501" });
+    for (const days of [0, 8, 365]) await expect(stats(days)).rejects.toMatchObject({ code: "22023" });
+    for (const days of [7, 30, 90]) {
+      const { data, flag } = await stats(days);
+      expect(data.days).toBe(days);
+      expect(data.series).toHaveLength(days);
+      expect(flag).toBe("");
+    }
+  });
+
+  it("statistiques : des totaux et des séries par jour ; les agences n'apparaissent qu'en agrégat, sans donnée personnelle", async () => {
+    const before = (await stats(7)).data;
+    const secret = `confidentiel-${randomUUID()}`;
+    await withTenant(pool, { orgId: A, userId: users.gerantA }, async (_db, c) => {
+      await c.query(
+        `INSERT INTO app.contacts (org_id, owner_user_id, visibility, roles, first_name, last_name, email, phone, created_by)
+         VALUES ($1, $2, 'private', '{vendeur}', 'Prénom', $3, $4, '06 11 22 33 44', $2)`,
+        [A, users.gerantA, secret, `${secret}@test.invalid`],
+      );
+      await c.query(`INSERT INTO app.tasks (org_id, assignee_user_id, created_by, title) VALUES ($1, $2, $2, $3)`, [A, users.gerantA, `Rappeler ${secret}`]);
+    });
+    await withTenant(pool, { orgId: B, userId: users.gerantB }, async (_db, c) => {
+      await c.query(
+        `INSERT INTO app.contacts (org_id, owner_user_id, visibility, roles, last_name, email, created_by) VALUES ($1, $2, 'agency', '{acquereur}', $3, $4, $2)`,
+        [B, users.gerantB, secret, `${secret}-b@test.invalid`],
+      );
+      await c.query(
+        `INSERT INTO app.properties (org_id, owner_user_id, visibility, status, type, address_label, ban_id, insee_code, created_by)
+         VALUES ($1, $2, 'private', 'prospect', 'Maison', $3, 'ban-fondateur', '80021', $2)`,
+        [B, users.gerantB, `12 rue ${secret}`],
+      );
+      await c.query(`INSERT INTO app.missions (org_id, agent_id, agent_version, requested_by) VALUES ($1, 'duplicate-detection', '1.0.0', $2)`, [B, users.gerantB]);
+      await c.query(
+        `INSERT INTO app.ai_runs (org_id, user_id, feature, model, status, input_tokens, output_tokens, cost_microusd)
+         VALUES ($1, $2, 'copilot', 'claude-haiku-5-5', 'ok', 10, 10, 1234)`,
+        [B, users.gerantB],
+      );
+    });
+    // Une session récente d'un membre de B : l'agence compte comme active.
+    await owner.query(
+      `INSERT INTO iam.session ("expiresAt", token, "updatedAt", "userId", "ipAddress", "userAgent")
+       VALUES (now() + interval '7 days', $1, now(), $2, '203.0.113.9', 'Navigateur de test')`,
+      [`jeton-${randomUUID()}`, users.gerantB],
+    );
+    expect(await record("/", "qwant.com", hash(10))).toBe(true);
+
+    const { data: after } = await stats(7);
+    const delta = (pick: (s: typeof after) => number) => pick(after) - pick(before);
+    expect(delta((s) => s.activity.contacts.total)).toBe(2);
+    expect(delta((s) => s.activity.contacts.created)).toBe(2);
+    expect(delta((s) => s.activity.tasks.total)).toBe(1);
+    expect(delta((s) => s.activity.properties.total)).toBe(1);
+    expect(delta((s) => s.activity.missions.total)).toBe(1);
+    expect(delta((s) => s.ai.ok)).toBe(1);
+    expect(delta((s) => s.ai.cost_microusd)).toBe(1234);
+    expect(delta((s) => s.series.at(-1).ai_calls)).toBe(1);
+    expect(delta((s) => s.series.at(-1).visits)).toBe(1);
+    expect(delta((s) => s.series.at(-1).visitors)).toBe(1);
+    expect(after.referrers).toContainEqual({ host: "qwant.com", visits: 1 });
+    expect(after.visits_since <= after.to).toBe(true);
+    expect(after.pages.map((p: { path: string }) => p.path)).toContain("/");
+    expect(after.active_agencies_7d).toBeGreaterThanOrEqual(1);
+    expect(after.users.two_factor).toBeGreaterThanOrEqual(1);
+
+    // Agences : nom, création, formule, nombre de membres, dernière connexion connue. Rien d'autre.
+    const agencyA = after.agencies.find((a: { name: string }) => a.name === "Agence A");
+    const agencyB = after.agencies.find((a: { name: string }) => a.name === "Agence B");
+    expect(agencyA).toMatchObject({ members: 4, sub_status: "annule", last_seen: null });
+    // B a reçu un abonnement Agency plus haut (crédits IA à l'usage, migration 0024).
+    expect(agencyB).toMatchObject({ members: 1, sub_status: "actif", sub_plan: "agency", last_seen: after.to });
+    expect(Object.keys(agencyB).sort()).toEqual(
+      ["created_at", "extra_seats", "last_seen", "members", "name", "past_due_since", "period_end", "plan", "sub_plan", "sub_status"],
+    );
+    // Aucune donnée personnelle : ni contact, ni adresse, ni e-mail, ni téléphone, ni IP, ni nom d'utilisateur.
+    const text = JSON.stringify(after);
+    for (const leak of [secret, "@", "Prénom", "06 11 22 33 44", "203.0.113.9", "gerantB", "Fondateur", "jeton-", "Navigateur de test"]) {
+      expect(text).not.toContain(leak);
+    }
+
+    // Hors de la fonction, le rôle propriétaire ne lit toujours pas les contacts des agences.
+    expect(Number((await owner.query("SELECT count(*) AS n FROM app.contacts WHERE last_name = $1", [secret])).rows[0].n)).toBe(0);
+    // Contrôle positif : l'agence A voit son propre contact.
+    await withTenant(pool, { orgId: A, userId: users.gerantA }, async (_db, c) =>
+      expect(await count(c, "app.contacts", "last_name = $1", [secret])).toBe(1));
+  });
+
+  it("le repère qui ouvre le comptage ne se fabrique pas : il faut la clé secrète de la base", async () => {
+    const secret = `cle-${randomUUID()}`;
+    await withTenant(pool, { orgId: B, userId: users.gerantB }, async (_db, c) => {
+      await c.query(
+        `INSERT INTO app.contacts (org_id, owner_user_id, visibility, roles, last_name, created_by) VALUES ($1, $2, 'agency', '{vendeur}', $3, $2)`,
+        [B, users.gerantB, secret],
+      );
+    });
+    // Le rôle propriétaire (celui des fonctions de la base) dans le contexte de l'agence A pose
+    // lui-même le repère, avec « on » ou une valeur inventée : il ne voit toujours pas B.
+    for (const forged of ["on", "0".repeat(64), "true"]) {
+      const c = await owner.connect();
+      try {
+        await c.query("BEGIN");
+        await c.query("SELECT set_config('app.org_id', $1, true), set_config('app.user_id', $2, true)", [A, users.gerantA]);
+        await c.query("SELECT set_config('ops.platform_stats', $1, true)", [forged]);
+        expect(Number((await c.query("SELECT count(*) AS n FROM app.contacts WHERE last_name = $1", [secret])).rows[0].n)).toBe(0);
+        await c.query("ROLLBACK");
+      } finally {
+        c.release();
+      }
+    }
+    // Le site ne lit pas la clé.
+    await expectDenied(pool.query("SELECT key FROM ops.platform_stats_key"));
+    // Contrôle positif : la fonction de statistiques, elle, compte bien ce contact.
+    const { rows } = await owner.query("SELECT count(*)::int AS n FROM ops.platform_stats_key");
+    expect(rows[0].n).toBe(1);
+    const before = (await stats(7)).data.activity.contacts.total;
+    await withTenant(pool, { orgId: B, userId: users.gerantB }, async (_db, c) => {
+      await c.query(
+        `INSERT INTO app.contacts (org_id, owner_user_id, visibility, roles, last_name, created_by) VALUES ($1, $2, 'agency', '{vendeur}', $3, $2)`,
+        [B, users.gerantB, `${secret}-2`],
+      );
+    });
+    expect((await stats(7)).data.activity.contacts.total - before).toBe(1);
+  });
+});
