@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { publicEstimationPage } from "@/lib/public/estimation";
 import { LogoMark } from "@/ui/logo";
+import { VisitBeacon } from "../../_site/visit-beacon";
 import { EstimationFlow } from "./flow";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -18,6 +19,7 @@ export default async function PublicEstimationPage({ params }: Props) {
   if (!page) notFound();
   return (
     <main className="page-in mx-auto flex min-h-dvh max-w-xl flex-col px-4 py-10 sm:py-16">
+      <VisitBeacon />
       <p className="text-sm font-semibold text-ink">{page.name}</p>
       <h1 className="mt-2 font-display text-[32px] font-semibold leading-[1.12] tracking-[-0.012em] text-ink sm:text-[40px]">Estimez votre bien</h1>
       <p className="mt-1 text-[15px] font-medium text-ink">Gratuit, sans engagement.</p>

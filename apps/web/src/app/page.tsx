@@ -14,6 +14,7 @@ import { fmt } from "@/lib/format";
 import { buttonClass } from "@/ui/button";
 import { cn } from "@/ui/cn";
 import { LogoMark } from "@/ui/logo";
+import { VisitBeacon } from "./_site/visit-beacon";
 import "./_site/site.css";
 
 export const metadata: Metadata = {
@@ -154,6 +155,7 @@ export default async function Home() {
 
   return (
     <div className="min-h-dvh bg-canvas text-ink">
+      <VisitBeacon />
       <a
         href="#contenu"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius-control)] focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-ink focus:shadow-[var(--shadow-pop)]"

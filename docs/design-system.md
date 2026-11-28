@@ -27,6 +27,7 @@
 | `ink` / `ink-muted` / `ink-subtle` | Texte principal, secondaire, discret | #1c1a17 / #57524a / #69635a | #f2efe9 / #b8b1a6 / #a59e93 |
 | `brand` / `brand-text` / `brand-soft` | Brique : accent, liens, fond léger | #8e3420 / #8a321e / #f5e6df | #df9478 / #eda88e / #36211a |
 | `success` / `warning` / `danger` | États, chacun avec une variante `-soft` pour les fonds | vert / ambre / rouge | — |
+| `viz-1` / `viz-2` | Séries des graphiques du tableau du fondateur (D-074) ; validées par le script du skill dataviz (daltonisme, contraste). Exception assumée à la couleur d'accent unique | #b13f20 / #257de0 | #e8714f / #338ced |
 
 - **Contrastes calculés** (texte sur chaque fond) : de 5,0:1 (texte discret sur fond discret) à 15,8:1, dans les deux thèmes.
 - **Arrondis** : cartes 10 px (`--radius-card`), contrôles et boutons 7 px (`--radius-control`), étiquettes 5 px (`--radius-tag`). Pas de pilule.

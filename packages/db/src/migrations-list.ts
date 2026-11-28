@@ -32,6 +32,7 @@ export const EXPECTED_MIGRATIONS = [
   "0026_public_estimation.sql",
   "0027_prospection.sql",
   "0028_securite.sql",
+  "0029_tableau_fondateur.sql",
 ] as const;
 
 /** Migrations attendues mais absentes de la base, dans l'ordre. */

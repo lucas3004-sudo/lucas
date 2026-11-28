@@ -35,6 +35,11 @@
   --danger-soft: #f9e6e3;
   --focus: #9a3a22;
 
+  /* Graphiques (D-074) : deux couleurs de séries, validées (daltonisme, contraste) par le script
+     du skill dataviz sur la surface claire puis sombre. Le texte garde les couleurs d'encre. */
+  --viz-1: #b13f20;
+  --viz-2: #257de0;
+
   /* Courbe d'animation : sortie franche, sans rebond. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -64,6 +69,9 @@
     --danger: #f08b80;
     --danger-soft: #321916;
     --focus: #eda88e;
+
+    --viz-1: #e8714f;
+    --viz-2: #338ced;
   }
 }
 
@@ -93,6 +101,8 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-focus: var(--focus);
+  --color-viz-1: var(--viz-1);
+  --color-viz-2: var(--viz-2);
 
   /* Arrondis discrets : un document, pas une application de démonstration. */
   --radius-card: 10px;
