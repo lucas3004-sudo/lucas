@@ -1231,4 +1231,41 @@ describe("tableau de bord du fondateur (migration 0029)", () => {
     await withTenant(pool, { orgId: A, userId: users.gerantA }, async (_db, c) =>
       expect(await count(c, "app.contacts", "last_name = $1", [secret])).toBe(1));
   });
+
+  it("le repère qui ouvre le comptage ne se fabrique pas : il faut la clé secrète de la base", async () => {
+    const secret = `cle-${randomUUID()}`;
+    await withTenant(pool, { orgId: B, userId: users.gerantB }, async (_db, c) => {
+      await c.query(
+        `INSERT INTO app.contacts (org_id, owner_user_id, visibility, roles, last_name, created_by) VALUES ($1, $2, 'agency', '{vendeur}', $3, $2)`,
+        [B, users.gerantB, secret],
+      );
+    });
+    // Le rôle propriétaire (celui des fonctions de la base) dans le contexte de l'agence A pose
+    // lui-même le repère, avec « on » ou une valeur inventée : il ne voit toujours pas B.
+    for (const forged of ["on", "0".repeat(64), "true"]) {
+      const c = await owner.connect();
+      try {
+        await c.query("BEGIN");
+        await c.query("SELECT set_config('app.org_id', $1, true), set_config('app.user_id', $2, true)", [A, users.gerantA]);
+        await c.query("SELECT set_config('ops.platform_stats', $1, true)", [forged]);
+        expect(Number((await c.query("SELECT count(*) AS n FROM app.contacts WHERE last_name = $1", [secret])).rows[0].n)).toBe(0);
+        await c.query("ROLLBACK");
+      } finally {
+        c.release();
+      }
+    }
+    // Le site ne lit pas la clé.
+    await expectDenied(pool.query("SELECT key FROM ops.platform_stats_key"));
+    // Contrôle positif : la fonction de statistiques, elle, compte bien ce contact.
+    const { rows } = await owner.query("SELECT count(*)::int AS n FROM ops.platform_stats_key");
+    expect(rows[0].n).toBe(1);
+    const before = (await stats(7)).data.activity.contacts.total;
+    await withTenant(pool, { orgId: B, userId: users.gerantB }, async (_db, c) => {
+      await c.query(
+        `INSERT INTO app.contacts (org_id, owner_user_id, visibility, roles, last_name, created_by) VALUES ($1, $2, 'agency', '{vendeur}', $3, $2)`,
+        [B, users.gerantB, `${secret}-2`],
+      );
+    });
+    expect((await stats(7)).data.activity.contacts.total - before).toBe(1);
+  });
 });

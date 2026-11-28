@@ -80,17 +80,33 @@ CREATE TRIGGER site_visits_purge
 -- 2. Chiffres de la plateforme. La fonction compte les biens, contacts, tâches et missions de
 --    TOUTES les agences : sous FORCE RLS, le rôle propriétaire ne lit ces tables que dans
 --    l'agence du contexte (migration 0017). Les politiques ci-dessous ne l'ouvrent que pendant
---    l'exécution de ops.platform_stats, qui pose le repère « ops.platform_stats » au début et
---    l'efface à la fin, et qui ne renvoie que des nombres (jamais une ligne, jamais un nom de
---    contact). Aucune autre fonction ne pose ce repère.
+--    l'exécution de ops.platform_stats, qui ne renvoie que des nombres (jamais une ligne, jamais
+--    un nom de contact).
+--    Le repère « ops.platform_stats » doit valoir une CLÉ SECRÈTE tirée au hasard à l'installation
+--    et rangée dans ops.platform_stats_key, que seul le rôle propriétaire lit. Un simple « on »
+--    ne suffirait pas : n'importe quel rôle peut poser une variable de ce genre, puis appeler une
+--    autre fonction du propriétaire qui lirait alors toutes les agences (relecture du 2026-11-28).
+CREATE TABLE ops.platform_stats_key (
+  id  boolean PRIMARY KEY DEFAULT true CHECK (id),
+  key text NOT NULL CHECK (key ~ '^[0-9a-f]{64}$')
+);
+-- Clé propre à chaque base (locale, préproduction, production), jamais écrite dans le code.
+-- Insérée avant la protection : ensuite, plus personne ne l'écrit ni ne la modifie.
+INSERT INTO ops.platform_stats_key (key)
+  VALUES (encode(sha256(convert_to(gen_random_uuid()::text || gen_random_uuid()::text || clock_timestamp()::text, 'UTF8')), 'hex'));
+ALTER TABLE ops.platform_stats_key ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ops.platform_stats_key FORCE ROW LEVEL SECURITY;
+CREATE POLICY platform_stats_key_owner ON ops.platform_stats_key FOR SELECT TO app_owner USING (true);
+REVOKE ALL ON ops.platform_stats_key FROM PUBLIC;
+
 CREATE POLICY platform_stats_owner ON app.properties FOR SELECT TO app_owner
-  USING ((SELECT current_setting('ops.platform_stats', true)) = 'on');
+  USING ((SELECT current_setting('ops.platform_stats', true)) = (SELECT k.key FROM ops.platform_stats_key k));
 CREATE POLICY platform_stats_owner ON app.contacts FOR SELECT TO app_owner
-  USING ((SELECT current_setting('ops.platform_stats', true)) = 'on');
+  USING ((SELECT current_setting('ops.platform_stats', true)) = (SELECT k.key FROM ops.platform_stats_key k));
 CREATE POLICY platform_stats_owner ON app.tasks FOR SELECT TO app_owner
-  USING ((SELECT current_setting('ops.platform_stats', true)) = 'on');
+  USING ((SELECT current_setting('ops.platform_stats', true)) = (SELECT k.key FROM ops.platform_stats_key k));
 CREATE POLICY platform_stats_owner ON app.missions FOR SELECT TO app_owner
-  USING ((SELECT current_setting('ops.platform_stats', true)) = 'on');
+  USING ((SELECT current_setting('ops.platform_stats', true)) = (SELECT k.key FROM ops.platform_stats_key k));
 
 -- Statistiques sur 7, 30 ou 90 jours (fuseau de Paris), en un seul objet JSON :
 --   - séries par jour : visites, visiteurs uniques du jour, comptes créés, agences créées,
@@ -120,7 +136,7 @@ BEGIN
   END IF;
   first_day := today - (p_days - 1);
   since := first_day::timestamp AT TIME ZONE 'Europe/Paris';
-  PERFORM set_config('ops.platform_stats', 'on', true);
+  PERFORM set_config('ops.platform_stats', (SELECT k.key FROM ops.platform_stats_key k), true);
 
   WITH days AS (
     SELECT g::date AS day FROM generate_series(first_day::timestamp, today::timestamp, interval '1 day') g
