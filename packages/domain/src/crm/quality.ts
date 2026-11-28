@@ -63,3 +63,16 @@ export function contactsWithoutValidConsent(contactIds: readonly string[], conse
   );
   return contactIds.filter((id) => !valid.has(id));
 }
+
+/**
+ * Règle de la CNIL pour les prospects (D-078) : au-delà de 3 ans sans échange, le contact est à
+ * supprimer ou à recontacter. `lastActivity` et `today` au format AAAA-MM-JJ (heure de Paris).
+ * Un 29 février se compare au 28 février trois ans plus tard.
+ */
+export function isDormantContact(lastActivity: string, today: string, years = 3): boolean {
+  const [y, m, d] = today.split("-").map(Number) as [number, number, number];
+  const limitYear = y - years;
+  const lastDay = new Date(Date.UTC(limitYear, m, 0)).getUTCDate();
+  const limit = `${limitYear}-${String(m).padStart(2, "0")}-${String(Math.min(d, lastDay)).padStart(2, "0")}`;
+  return lastActivity < limit;
+}

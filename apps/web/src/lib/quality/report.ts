@@ -3,7 +3,7 @@
  * Lectures sous l'identité de l'utilisateur : la RLS s'applique. Signale, ne corrige jamais.
  */
 import { withTenant } from "@immopilot/db";
-import { checkListing, contactsWithoutValidConsent, duplicateGroups, mandateAlert, mandateAlertLabel, utcToParisLocal, type EnergyClass } from "@immopilot/domain";
+import { checkListing, contactsWithoutValidConsent, duplicateGroups, isDormantContact, mandateAlert, mandateAlertLabel, utcToParisLocal, type EnergyClass } from "@immopilot/domain";
 import type { AgencyContext } from "../agency/context";
 import { getAgencySettings } from "../agency/settings";
 import { contactName, toProperty } from "../crm/data";
@@ -23,6 +23,7 @@ export interface QualityReport {
   broad: QualityItem[];
   noDetails: QualityItem[];
   expiredMandates: QualityItem[];
+  dormant: QualityItem[];
 }
 
 /** scopeAll : toute l'agence (gérant, manager) ; sinon, les éléments dont l'utilisateur est responsable. */
@@ -32,8 +33,16 @@ export async function qualityReport(ctx: AgencyContext, scopeAll: boolean): Prom
 
   const [data, settings, deals] = await Promise.all([
     withTenant(getTenantPool(), { orgId: ctx.org.id, userId: ctx.user.id }, async (_db, c) => ({
-      contacts: (await c.query<{ id: string; first_name: string | null; last_name: string; email: string | null; phone: string | null; roles: string[]; owner_user_id: string }>(
-        "SELECT id, first_name, last_name, email, phone, roles, owner_user_id FROM app.contacts",
+      // Dernier échange connu : fiche modifiée, tâche, accord, recherche ou affaire (D-078).
+      contacts: (await c.query<{ id: string; first_name: string | null; last_name: string; email: string | null; phone: string | null; roles: string[]; owner_user_id: string; last_activity: string }>(
+        `SELECT c.id, c.first_name, c.last_name, c.email, c.phone, c.roles, c.owner_user_id,
+                (greatest(c.updated_at,
+                  (SELECT max(t.created_at) FROM app.tasks t WHERE t.contact_id = c.id),
+                  (SELECT max(x.recorded_at) FROM app.contact_consents x WHERE x.contact_id = c.id),
+                  (SELECT max(b.updated_at) FROM app.buyer_profiles b WHERE b.contact_id = c.id),
+                  (SELECT max(d.updated_at) FROM app.deals d WHERE d.buyer_contact_id = c.id OR d.seller_contact_id = c.id)
+                ) AT TIME ZONE 'Europe/Paris')::date::text AS last_activity
+         FROM app.contacts c`,
       )).rows,
       consents: (await c.query<{ contact_id: string; channel: string; status: "accorde" | "retire"; expires_at: string | null; recorded_at: Date }>(
         "SELECT contact_id, channel, status, expires_at::text, recorded_at FROM app.contact_consents",
@@ -105,7 +114,12 @@ export async function qualityReport(ctx: AgencyContext, scopeAll: boolean): Prom
     .filter((x) => x.alert?.kind === "expire")
     .map(({ p, alert }) => ({ key: p.id, label: p.address_label, href: `/app/proprietes/${p.id}`, detail: mandateAlertLabel(alert!) }));
 
-  return { noConsent, duplicates, listings, incomplete, lateDeals, broad, noDetails, expiredMandates };
+  // Règle de la CNIL pour les prospects : au-delà de 3 ans sans échange, supprimer ou recontacter.
+  const dormant = scopedContacts
+    .filter((ct) => isDormantContact(ct.last_activity, today))
+    .map((ct) => ({ key: ct.id, label: contactName(ct), href: `/app/contacts/${ct.id}`, detail: `dernier échange le ${ct.last_activity.split("-").reverse().join("/")}` }));
+
+  return { noConsent, duplicates, listings, incomplete, lateDeals, broad, noDetails, expiredMandates, dormant };
 }
 
 export function qualityCounts(r: QualityReport): Record<string, number> {
