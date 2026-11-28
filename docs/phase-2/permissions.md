@@ -18,6 +18,7 @@
 
 **Rôles de la plateforme** (hors agences) :
 - **Opérateur** (ImmoPilot) : facturation, métriques agrégées, configuration globale. **Aucun accès aux données d'une agence** sans autorisation de support (architecture.md, section 7).
+- **Fondateur** (tableau de bord `/fondateur`, D-074) : adresses déclarées dans `PLATFORM_ADMIN_EMAILS` avec double authentification. Uniquement des totaux et la liste des agences (nom, formule, nombre d'utilisateurs) : aucune donnée des clients des agences, aucun e-mail. Pour tout autre compte, la page n'existe pas (404).
 
 ## 2. Visibilité
 

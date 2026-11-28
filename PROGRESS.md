@@ -33,6 +33,8 @@ d'acceptation sont vérifiés.
 
 **Reprise des biens de l'ancien logiciel** : l'import des biens accepte l'export SeLoger « Poliris » (ZIP) des logiciels d'agence ; ventes d'appartements et de maisons reprises avec leur annonce (D-068).
 
+**Tableau de bord du fondateur** : page réservée au fondateur (adresse déclarée et double authentification), chiffres de toute la plateforme en totaux et par jour, compteur de visiteurs maison sans cookie (D-074, [guide](docs/tableau-fondateur.md)).
+
 **Page « Estimez votre bien »** : page publique de chaque agence (ouverte par le gérant ou un manager), fourchette indicative tirée des ventes DVF, demande de rappel avec accord par canal ; la demande devient contact vendeur, bien « prospect » et tâche (D-067).
 
 **Export vers les portails** : fichier au format SeLoger « Poliris » 4.09 (annonces complètes, photos), prêt pour les portails et les passerelles ; branchement automatique en attente d'un partenariat (D-070).
@@ -127,10 +129,12 @@ Le travail qui ne dépendait de personne est fait (point du 2026-11-21). Ce qui 
 6. Demandes de devis aux fournisseurs d'annonces (pige légale des annonces de particuliers sur la carte) : e-mails prêts dans `docs/research/fournisseurs-annonces.md`, à envoyer par le fondateur s'il le souhaite. Demande de partenariat de multidiffusion : e-mail prêt dans `docs/partenaires/multidiffusion-ubiflow.md`.
 7. Entretiens avec 1 ou 2 agents ou gérants d'agence (guide prêt dans `docs/research/guide-entretien.md`).
 8. Consultation d'un avocat avant la commercialisation (questions prêtes dans `docs/legal/fiche-juridique.md`, dont la liste des mentions d'annonce et l'information des salariés sur le pilotage).
+9. **Tableau de bord du fondateur** (D-074) : créer votre compte sur le site s'il n'existe pas, puis ajouter votre adresse dans la variable `PLATFORM_ADMIN_EMAILS` du projet Vercel « lucas » (https://vercel.com/lucasblaevoet30-7777s-projects/lucas/settings/environment-variables), redéployer, activer la double authentification et ouvrir `/fondateur`. Mode d'emploi : `docs/tableau-fondateur.md`.
 
 Décidé le 2026-11-20 : prix d'entrée (D-014), cible « petites agences » (D-015), lancement de la phase 2. Le 2026-11-20 : autorisation permanente de fusionner et d'appliquer les migrations testées (CLAUDE.md).
 
 ## Journal
+- **2026-11-28, tableau de bord du fondateur (D-074)** : page `/fondateur` réservée aux adresses de `PLATFORM_ADMIN_EMAILS` avec double authentification (404 pour tous les autres) ; compteur de visiteurs maison sans cookie sur les pages publiques (empreinte du jour, effacement à 13 mois) ; visites, provenance, inscriptions, agences actives, essais, abonnements et revenu estimé, IA, volumes d'activité, liste des agences ; migration 0029 ; aucune donnée des clients des agences ([guide](docs/tableau-fondateur.md)). Reste à faire par le fondateur : ajouter son adresse dans Vercel.
 - **2026-11-28, audit de sécurité (D-073)** : 2 failles de bibliothèques corrigées (carte MapLibre 6.18.0, lecture des ZIP fflate 0.8.3), migration 0028 (fonctions de contexte, effacement des empreintes IP au bout de 2 jours), taille réelle des imports ; base, accès, connexion, fichiers, en-têtes, secrets et hébergement contrôlés ([rapport](docs/securite-audit-2026-11.md)). Choix du fondateur : garder Stripe, tableau de bord du fondateur avec compteur de visiteurs sans cookie, plan LinkedIn ; skills de design installés.
 - **2026-11-26, fusion** : prospection fusionnée ([PR n° 34](https://github.com/lucas3004-sudo/lucas/pull/34)) ; migration 0027 appliquée en préproduction (27 migrations, 104 règles d'accès, même empreinte qu'en local : colonnes, fonctions, contraintes et droits).
 - **2026-11-26, prospection (D-072)** : page « Prospection » avec 7 statuts, favoris, notes datées, lien de l'annonce, relance datée (tâche), propriétaire et accords de contact ; les demandes « Estimez votre bien » y arrivent seules ; « Mandat obtenu » passe le bien sous mandat. Migration 0027. Tests : base 65, domaine 154, bout en bout (parcours complet, accessibilité).
