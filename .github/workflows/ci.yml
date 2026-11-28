@@ -32,6 +32,8 @@ jobs:
       DATABASE_URL_AUTH: postgres://app_auth:ci_auth@localhost:5432/immopilot_test
       BETTER_AUTH_SECRET: ci-only-secret-for-ephemeral-test-database-0000
       BETTER_AUTH_URL: http://localhost:3000
+      # Tableau du fondateur (D-074) : adresse de test, jamais une vraie adresse.
+      PLATFORM_ADMIN_EMAILS: fondateur-e2e@test.invalid
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

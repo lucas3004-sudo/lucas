@@ -18,6 +18,7 @@ import { ScrollGallery } from "./_site/gallery";
 import { SiteIcon, type SiteIconName } from "./_site/icons";
 import { RevealOnScroll } from "./_site/reveal";
 import { Story } from "./_site/story";
+import { VisitBeacon } from "./_site/visit-beacon";
 import "./_site/site.css";
 
 export const metadata: Metadata = {
@@ -88,6 +89,7 @@ export default async function Home() {
   return (
     <div className="site min-h-dvh overflow-x-clip">
       <RevealOnScroll />
+      <VisitBeacon />
 
       {/* Barre de navigation flottante en verre. */}
       <header className="fixed inset-x-0 top-3 z-40 px-3 sm:top-4">
