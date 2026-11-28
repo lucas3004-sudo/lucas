@@ -9,9 +9,9 @@ const run = Date.now().toString(36);
 test("un visiteur découvre ImmoPilot, démarre l'essai gratuit et voit les formules", async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: /Toute votre agence/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /logiciel de gestion des agences immobilières/ })).toBeVisible();
   await page.locator("#tarifs").scrollIntoViewIfNeeded();
-  await expect(page.getByRole("heading", { name: "Des tarifs simples." })).toBeVisible();
+  await expect(page.locator("#tarifs").getByRole("heading", { level: 2, name: "Tarifs", exact: true })).toBeVisible();
   for (const [name, price] of [["Solo", "59 €"], ["Pro", "99 €"], ["Agency", "249 €"]] as const) {
     await expect(page.locator("#tarifs").getByRole("heading", { name, exact: true })).toBeVisible();
     await expect(page.locator("#tarifs").getByText(price, { exact: true })).toBeVisible();

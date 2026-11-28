@@ -3,15 +3,15 @@ import { headers } from "next/headers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "ImmoPilot AI", template: "%s · ImmoPilot AI" },
-  description: "L'équipe d'assistants IA de votre agence immobilière.",
+  title: { default: "ImmoPilot", template: "%s · ImmoPilot" },
+  description: "Logiciel de gestion pour agences immobilières : biens et mandats, acquéreurs, prospection, carte des ventes réelles et analyse du prix.",
   robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f1eb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f0a08" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f4ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#121110" },
   ],
 };
 

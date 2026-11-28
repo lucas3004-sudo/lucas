@@ -37,7 +37,7 @@ export const PLANS: Record<PlanId, Plan> = {
     priceEur: 19,
     extraSeatEur: null,
     quotas: { dossiers: 10, copilot: 50, annonces_ia: 0, contacts: 100, membres: 1 },
-    description: "Dossiers de biens et Investment Studio illimité.",
+    description: "Dossiers de biens, simulateur d'investissement sans limite.",
   },
   solo: {
     id: "solo",
@@ -67,7 +67,7 @@ export const PLANS: Record<PlanId, Plan> = {
 
 export const METRIC_LABELS: Record<QuotaMetric, string> = {
   dossiers: "Dossiers de biens ce mois-ci",
-  copilot: "Échanges avec le Copilot ce mois-ci",
+  copilot: "Échanges avec l'assistant IA ce mois-ci",
   annonces_ia: "Annonces rédigées par IA ce mois-ci",
   contacts: "Contacts",
   membres: "Membres de l'agence",

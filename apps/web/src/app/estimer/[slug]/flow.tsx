@@ -30,7 +30,7 @@ export function EstimationFlow({ slug, agency }: { slug: string; agency: string 
             <p className="text-xs text-ink-muted">{state.address}</p>
             {state.estimate ? (
               <>
-                <p className="font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink" data-testid="fourchette">
+                <p className="tabular text-[24px] font-semibold leading-tight tracking-[-0.015em] text-ink" data-testid="fourchette">
                   Entre {euros(state.estimate.low)} et {euros(state.estimate.high)}
                 </p>
                 <p className="text-sm text-ink-muted">

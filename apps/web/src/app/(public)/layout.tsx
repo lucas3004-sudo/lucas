@@ -1,39 +1,37 @@
 import Link from "next/link";
-import { Logo, LogoMark } from "@/ui/logo";
-import "../_site/site.css";
+import { Logo } from "@/ui/logo";
 
+/**
+ * Pages de connexion, d'inscription et d'invitation (D-075) : un panneau de présentation sobre
+ * (papier, filet, faits vérifiables) à gauche, le formulaire à droite. Sur téléphone, le
+ * formulaire seul, sous le logo.
+ */
 const POINTS = [
-  "Des dossiers de biens fondés sur les données officielles (DVF, DPE, Géorisques), chaque chiffre sourcé et daté.",
-  "Des agents qui vérifient, rapprochent et préparent, sans jamais agir à l'extérieur sans votre validation.",
-  "Les données de chaque agence isolées des autres, au cœur même de la base de données.",
+  "Prix comparés aux ventes réelles (DVF), chaque chiffre avec sa source et sa date.",
+  "Agents qui vérifient et préparent les tâches ; rien ne part sans votre accord.",
+  "Données de chaque agence séparées dans la base, double authentification.",
 ];
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <aside className="site relative hidden overflow-hidden px-12 py-10 text-[#f6eee8] lg:flex lg:flex-col" style={{ background: "var(--s-night)", color: "#f6eee8" }}>
-        <div aria-hidden="true" className="glow glow-a" />
-        <div aria-hidden="true" className="glow glow-b" />
-        <Link href="/" className="relative inline-flex items-center gap-2.5 self-start">
-          <span style={{ ["--canvas" as string]: "#0f0a08" }}>
-            <LogoMark className="size-7 text-[#f6eee8]" />
-          </span>
-          <span className="text-[15px] font-semibold tracking-tight">ImmoPilot</span>
+    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <aside className="hidden border-r border-line bg-surface px-12 py-10 lg:flex lg:flex-col">
+        <Link href="/" className="self-start">
+          <Logo />
         </Link>
-        <div className="relative my-auto max-w-md">
-          <p className="font-display text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.04em]">
-            Toute votre agence, <span className="font-serif-italic text-[1.12em] text-[#ffb79e]">dans un seul outil.</span>
+        <div className="my-auto max-w-md">
+          <p className="font-display text-[34px] font-semibold leading-[1.12] tracking-[-0.015em] text-ink">
+            Le logiciel de gestion des agences immobilières indépendantes
           </p>
-          <ul className="mt-10 space-y-4">
+          <ul className="mt-8 divide-y divide-line border-y border-line">
             {POINTS.map((point) => (
-              <li key={point} className="flex gap-3 text-[15px] leading-relaxed text-white/80">
-                <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-[#ffb79e]" />
+              <li key={point} className="py-3.5 text-[15px] leading-relaxed text-ink-muted">
                 {point}
               </li>
             ))}
           </ul>
         </div>
-        <p className="relative text-xs text-white/65">14 jours d&apos;essai gratuit, sans carte bancaire, sans engagement.</p>
+        <p className="text-xs text-ink-muted">14 jours d&apos;essai gratuit, sans carte bancaire, sans engagement.</p>
       </aside>
       <main className="flex flex-col px-6 py-8 sm:px-10">
         <div className="lg:hidden">

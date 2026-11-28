@@ -9,7 +9,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   const invitationQuery = invitation ? `?invitation=${encodeURIComponent(invitation)}` : "";
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">Créer un compte</h1>
+      <h1 className="font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.012em] text-ink">Créer un compte</h1>
       <p className="mt-1.5 text-sm text-ink-muted">
         {invitation
           ? "Utilisez l'adresse e-mail à laquelle l'invitation a été envoyée."
