@@ -76,15 +76,27 @@ export async function runDailyAgents(ctx: AgencyContext): Promise<void> {
       "SELECT agent_id FROM app.missions WHERE trigger = 'auto' AND run_on = $1 AND requested_by = $2", [today, ctx.user.id],
     )).rows.map((r) => r.agent_id)));
   const aiOn = aiConfig().enabled;
+  let firstPassToday = false;
   for (const agent of AGENTS) {
     if (done.has(agent.id)) continue;
     // Les agents assistés par l'IA ne passent que si l'IA est activée (D-069).
     if (agent.mode !== "deterministe" && !aiOn) continue;
+    firstPassToday = true;
     try {
       await runAgentMission(ctx, agent, "auto");
     } catch (error) {
       // Un agent en échec ne doit ni bloquer les autres ni casser la page.
       console.error(`Passage automatique de l'agent ${agent.id} impossible`, error);
+    }
+  }
+  // Durées de conservation (D-078) : la base efface au plus une fois par jour, toutes agences
+  // confondues, ce qui a dépassé sa durée. Appelé seulement au premier passage du jour de chaque
+  // utilisateur, la base ignore les appels suivants.
+  if (firstPassToday) {
+    try {
+      await getTenantPool().query("SELECT ops.daily_maintenance()");
+    } catch (error) {
+      console.error("Effacement quotidien impossible", error);
     }
   }
 }

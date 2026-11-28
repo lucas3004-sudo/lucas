@@ -97,7 +97,7 @@
    - il faut aussi des CGU, des CGV et une politique de confidentialité.
 
    **À faire relire par un avocat** (voir `docs/legal/fiche-juridique.md`).
-3. **Durées de conservation** :
+3. **Durées de conservation** : ✅ **fait le 2026-11-28 (D-078, migration 0030)**. Effacement quotidien du journal de plus d'un an, des sessions, jetons et compteurs expirés ; contacts sans échange depuis 3 ans signalés au gérant. Prévu à l'origine :
    - journal d'activité : 1 an, comme le recommande la CNIL pour ce type de journal ;
    - contacts sans échange depuis 3 ans : à proposer à la suppression (règle de la CNIL pour les prospects) ;
    - comptes et agences fermés.

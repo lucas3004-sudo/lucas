@@ -1269,3 +1269,75 @@ describe("tableau de bord du fondateur (migration 0029)", () => {
     expect((await stats(7)).data.activity.contacts.total - before).toBe(1);
   });
 });
+
+describe("durées de conservation (migration 0030)", () => {
+  it("le journal d'activité ne s'antidate pas", async () => {
+    await withTenant(pool, { orgId: A, userId: users.gerantA }, async (_db, c) => {
+      await expectDenied(c.query(
+        "INSERT INTO app.audit_log (org_id, actor_user_id, action, at) VALUES ($1, $2, 'test.antidate', now() - interval '2 years')", [A, users.gerantA]));
+    });
+    // Contrôle positif : une entrée à l'heure de l'écriture passe.
+    await withTenant(pool, { orgId: A, userId: users.gerantA }, async (_db, c) => {
+      await c.query("INSERT INTO app.audit_log (org_id, actor_user_id, action) VALUES ($1, $2, 'test.maintenant')", [A, users.gerantA]);
+    });
+  });
+
+  it("un passage par jour : journal de plus d'un an, sessions, jetons et compteurs expirés effacés ; le reste gardé", async () => {
+    const tag = randomUUID();
+    await owner.query("DELETE FROM ops.maintenance_runs");
+    // Entrées anciennes posées par le propriétaire de la table (le site ne peut pas antidater).
+    const c = await owner.connect();
+    try {
+      await c.query("BEGIN");
+      await c.query("ALTER TABLE app.audit_log NO FORCE ROW LEVEL SECURITY");
+      await c.query(
+        `INSERT INTO app.audit_log (org_id, actor_user_id, action, target_id, at) VALUES
+           ($1, $2, 'test.vieux', $3, now() - interval '400 days'), ($1, $2, 'test.recent', $3, now() - interval '300 days')`,
+        [A, users.gerantA, tag],
+      );
+      await c.query("ALTER TABLE app.audit_log FORCE ROW LEVEL SECURITY");
+      await c.query("COMMIT");
+    } finally {
+      c.release();
+    }
+    await owner.query(
+      `INSERT INTO iam.session ("expiresAt", token, "updatedAt", "userId") VALUES
+         (now() - interval '10 days', $1, now(), $3), (now() - interval '1 day', $2, now(), $3)`,
+      [`vieille-${tag}`, `recente-${tag}`, users.gerantB],
+    );
+    await owner.query(
+      `INSERT INTO iam.verification (identifier, value, "expiresAt") VALUES ($1, 'x', now() - interval '2 days'), ($2, 'x', now() + interval '1 hour')`,
+      [`vieux-${tag}`, `valide-${tag}`],
+    );
+    await owner.query(
+      `INSERT INTO iam."rateLimit" (key, count, "lastRequest") VALUES
+         ($1, 1, (extract(epoch FROM now() - interval '2 days') * 1000)::bigint), ($2, 1, (extract(epoch FROM now()) * 1000)::bigint)`,
+      [`vieux-${tag}`, `recent-${tag}`],
+    );
+
+    // Le site déclenche le passage ; le second appel du jour ne fait rien.
+    expect((await pool.query("SELECT ops.daily_maintenance() AS ran")).rows[0].ran).toBe(true);
+    expect((await pool.query("SELECT ops.daily_maintenance() AS ran")).rows[0].ran).toBe(false);
+
+    const left = async (sql: string, params: unknown[]) => (await owner.query(sql, params)).rows.map((r) => Object.values(r)[0]);
+    const cc = await owner.connect();
+    try {
+      await cc.query("BEGIN");
+      await cc.query("ALTER TABLE app.audit_log NO FORCE ROW LEVEL SECURITY");
+      expect((await cc.query("SELECT action FROM app.audit_log WHERE target_id = $1 ORDER BY action", [tag])).rows.map((r) => r.action)).toEqual(["test.recent"]);
+      await cc.query("ROLLBACK");
+    } finally {
+      cc.release();
+    }
+    expect(await left(`SELECT token FROM iam.session WHERE token LIKE $1 ORDER BY token`, [`%${tag}`])).toEqual([`recente-${tag}`]);
+    expect(await left(`SELECT identifier FROM iam.verification WHERE identifier LIKE $1`, [`%${tag}`])).toEqual([`valide-${tag}`]);
+    expect(await left(`SELECT key FROM iam."rateLimit" WHERE key LIKE $1`, [`%${tag}`])).toEqual([`recent-${tag}`]);
+    const run = (await owner.query("SELECT removed FROM ops.maintenance_runs")).rows[0].removed;
+    expect(run.journal).toBeGreaterThanOrEqual(1);
+    expect(run.sessions).toBeGreaterThanOrEqual(1);
+
+    // Le site ne lit pas le registre des passages.
+    await expectDenied(pool.query("SELECT * FROM ops.maintenance_runs"));
+  });
+});
+

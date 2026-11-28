@@ -755,3 +755,17 @@ Statuts possibles : **Acceptée**, **Modifiée**, **Reportée**, **Refusée**, *
 - **Objection du Devil's Advocate** : le fondateur avait lui-même demandé ce style (D-058, D-059 : « comme iko-os », « que tout soit animé »). Le défaire en entier, c'est jeter un travail validé ; un site sans animation risque de paraître fade face aux concurrents, et une police à empattements peut faire « vieillot » auprès d'agents plus jeunes.
 - **Réponse** : le fondateur juge aujourd'hui le résultat « beaucoup trop IA » ; c'est sa demande la plus récente qui l'emporte. Ce qui faisait la valeur des anciennes décisions est gardé : une seule palette pour le site et le logiciel, le thème sombre, le respect des mouvements réduits, l'audit d'accessibilité sur toutes les pages. La police à empattements n'est utilisée que pour les titres, droite et sans fioriture : c'est le code des notaires, des banques privées et des agences de standing, que la cible connaît. Tout passe par des jetons : revenir en arrière ou ajuster une couleur se fait en un endroit.
 - **Révision** : si le fondateur, après avoir vu les captures avant/après, veut garder une part de l'ancienne ambiance (par exemple la barre latérale sombre), ou si les premières agences testées trouvent le site trop austère.
+
+## D-078 — Durées de conservation appliquées automatiquement
+- **Date** : 2026-11-28 · **Statut** : Acceptée (chantier de l'audit D-073, section 4 ; feu vert du fondateur : « lance tout sans besoin de me demander »).
+- **Contexte** : la politique de confidentialité doit annoncer des durées de conservation, et le logiciel doit les appliquer. Le site n'a pas de service de tâches planifiées.
+- **Décision** :
+  - **un passage par jour au plus** (`ops.daily_maintenance`, migration 0030), lancé après l'affichage d'une page par le premier passage quotidien d'un utilisateur, comme les agents automatiques (D-064). Une ligne par jour dans `ops.maintenance_runs` : le premier serveur qui l'écrit fait le travail, les suivants ne font rien ;
+  - **effacé** : entrées du journal d'activité de plus d'un an (durée recommandée par la CNIL pour ce type de journal), sessions expirées depuis plus de 7 jours, jetons de vérification expirés depuis plus d'un jour, compteurs de limitation inactifs depuis plus d'un jour. Déjà effacés ailleurs : empreintes IP de la page d'estimation (2 jours, 0028), visites du site (13 mois, 0029) ;
+  - **contacts sans échange depuis 3 ans** (règle de la CNIL pour les prospects) : **signalés** au gérant dans « Qualité des données », avec la date du dernier échange (fiche, tâche, accord, recherche ou affaire). Jamais effacés d'office : c'est l'agence, responsable de ses données, qui décide ;
+  - le rôle propriétaire ne peut lire et supprimer dans le journal que les entrées de plus d'un an ;
+  - **le journal ne s'antidate plus** : un membre pouvait écrire une entrée à n'importe quelle date. L'heure doit désormais être celle de l'écriture (constaté à la relecture, corrigé et testé).
+- **Objection du Devil's Advocate** : sans visite d'un utilisateur, aucun effacement n'a lieu.
+- **Réponse** : une agence sans aucune visite ne produit pas de nouvelles données. Le prochain passage efface tout ce qui a dépassé sa durée, quel que soit le retard. Une tâche planifiée externe pourra appeler la même fonction en production si besoin.
+- **Révision** : à la mise en production, ou si la CNIL ou l'avocat recommandent d'autres durées.
+
