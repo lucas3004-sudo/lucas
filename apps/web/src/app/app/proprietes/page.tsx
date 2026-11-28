@@ -42,7 +42,7 @@ export default async function PropertiesPage() {
               </p>
             </div>
             {exportable.ready.length ? (
-              <a href="/api/v1/annonces/poliris" download className="press inline-flex h-9 items-center rounded-full border border-line-strong bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-muted">
+              <a href="/api/v1/annonces/poliris" download className="inline-flex h-9 items-center rounded-[var(--radius-control)] border border-line-strong bg-surface px-3.5 text-sm font-medium text-ink hover:border-control-line hover:bg-surface-muted">
                 Télécharger l&apos;export
               </a>
             ) : null}

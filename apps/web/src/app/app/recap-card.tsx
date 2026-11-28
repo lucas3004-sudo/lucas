@@ -20,10 +20,10 @@ export async function RecapCard({ ctx, period }: { ctx: AgencyContext; period: R
     <section aria-labelledby="recap" className="mb-5 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
         <div className="min-w-0">
-          <h2 id="recap" className="font-display text-[16px] font-semibold tracking-[-0.02em] text-ink">Le récap</h2>
+          <h2 id="recap" className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Le récap</h2>
           <p className="mt-0.5 text-[13px] text-ink-muted" data-testid="recap-titre">{recapHeadline(counts, period)}</p>
         </div>
-        <nav aria-label="Période du récap" className="flex gap-1 rounded-full bg-surface-muted p-1">
+        <nav aria-label="Période du récap" className="flex gap-0.5 rounded-[var(--radius-control)] border border-line bg-surface-muted p-0.5">
           {(Object.keys(RECAP_PERIOD_LABELS) as RecapPeriod[]).map((p) => (
             <Link
               key={p}
@@ -31,8 +31,8 @@ export async function RecapCard({ ctx, period }: { ctx: AgencyContext; period: R
               aria-current={p === period ? "page" : undefined}
               scroll={false}
               className={cn(
-                "rounded-full px-3 py-1 text-[13px] transition-colors duration-200",
-                p === period ? "bg-surface font-medium text-ink shadow-[var(--shadow-card)]" : "text-ink-muted hover:text-ink",
+                "rounded-[5px] px-2.5 py-1 text-[13px] transition-colors duration-150",
+                p === period ? "bg-surface font-medium text-ink shadow-[0_0_0_1px_var(--line)]" : "text-ink-muted hover:text-ink",
               )}
             >
               {RECAP_PERIOD_LABELS[p]}
@@ -46,7 +46,7 @@ export async function RecapCard({ ctx, period }: { ctx: AgencyContext; period: R
         <ul className="grid gap-x-6 px-5 py-3 sm:grid-cols-2" data-testid="recap">
           {lines.map((l) => (
             <li key={l.key}>
-              <Link href={l.href} className="group flex items-center gap-2.5 rounded-xl py-1.5 text-sm text-ink">
+              <Link href={l.href} className="group flex items-center gap-2.5 py-1.5 text-sm text-ink">
                 <span aria-hidden className={cn("size-2 shrink-0 rounded-full", DOT[l.tone])} />
                 <span className="group-hover:underline">{l.text}</span>
               </Link>

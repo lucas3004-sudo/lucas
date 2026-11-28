@@ -85,11 +85,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader
-        title={
-          <>
-            Bonjour <span className="font-serif text-[1.12em] font-normal italic tracking-normal text-brand-text">{user.name.split(" ")[0]}</span>
-          </>
-        }
+        title={`Bonjour ${user.name.split(" ")[0]}`}
         description={`Espace de l'agence ${org.name}.`}
       />
 
@@ -184,9 +180,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <Link href={step.href} className="flex items-center gap-3 px-5 py-3.5 text-sm hover:bg-surface-muted">
                   <span
                     aria-hidden
-                    className={step.done ? "flex size-5 shrink-0 items-center justify-center rounded-full bg-success text-[11px] text-white" : "size-5 shrink-0 rounded-full border-2 border-line-strong"}
+                    className={step.done ? "flex size-5 shrink-0 items-center justify-center rounded-full bg-success text-surface" : "size-5 shrink-0 rounded-full border-2 border-line-strong"}
                   >
-                    {step.done ? "✓" : null}
+                    {step.done ? (
+                      <svg viewBox="0 0 24 24" className="size-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 12.5l4.5 4.5L19 7.5" />
+                      </svg>
+                    ) : null}
                   </span>
                   <span className={step.done ? "text-ink-muted line-through" : "text-ink"}>{step.label}</span>
                   <span aria-hidden className="ml-auto text-ink-subtle">→</span>

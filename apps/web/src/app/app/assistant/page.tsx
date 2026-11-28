@@ -19,11 +19,7 @@ export default async function AssistantPage() {
   return (
     <>
       <PageHeader
-        title={
-          <>
-            Assistant <span className="font-serif text-[1.12em] font-normal italic tracking-normal text-brand-text">IA</span>
-          </>
-        }
+        title="Assistant IA"
         description="Une question sur ImmoPilot ou sur les biens de l'agence ? Demandez. L'assistant ne voit que ce que vous voyez, jamais les coordonnées des contacts."
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

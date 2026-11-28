@@ -1,5 +1,9 @@
 "use client";
-/** Bouton d'aide flottant (D-063) : ouvre l'assistant depuis n'importe quelle page du logiciel. */
+/**
+ * Bouton d'aide flottant (D-063) : ouvre l'assistant depuis n'importe quelle page du logiciel.
+ * Discret depuis D-075 (surface claire, point d'interrogation) ; la page garde une marge basse
+ * pour qu'il ne cache jamais la dernière commande.
+ */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,10 +13,10 @@ export function HelpButton() {
   return (
     <Link
       href="/app/assistant"
-      className="pop-in fixed bottom-5 right-5 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-ink px-5 text-sm font-medium text-canvas shadow-[var(--shadow-pop)] transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.97] print:hidden"
+      className="fixed bottom-5 right-5 z-30 inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] border border-line-strong bg-surface px-3.5 text-sm font-medium text-ink shadow-[var(--shadow-pop)] transition-colors duration-150 hover:bg-surface-muted active:scale-[0.98] print:hidden"
     >
-      <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />
+      <svg viewBox="0 0 24 24" className="size-[17px] text-ink-muted" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9.6 9.4a2.5 2.5 0 0 1 4.85.85c0 1.7-2.45 2.2-2.45 3.75M12 17.2h.01" />
       </svg>
       Besoin d&apos;aide ?
     </Link>

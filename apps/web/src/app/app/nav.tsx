@@ -21,7 +21,7 @@ const ICONS = {
   plan: "M3 6h18v12H3zM3 10h18M7 15h4",
   map: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14",
   target: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 12h.01",
-  sparkle: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z",
+  chat: "M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 10h8M8 13h5",
 } as const;
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };
@@ -30,10 +30,10 @@ export type NavSection = { label?: string; items: NavItem[] };
 /** Menu en sections : l'essentiel d'abord, puis les outils et la gestion de l'agence (D-060). */
 export function Nav({ sections }: { sections: NavSection[] }) {
   return (
-    <nav aria-label="Navigation principale" className="space-y-5">
+    <nav aria-label="Navigation principale" className="space-y-4">
       {sections.map((section, i) => (
-        <div key={section.label ?? i} className="space-y-0.5">
-          {section.label ? <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-[0.18em] text-ink-subtle">{section.label}</p> : null}
+        <div key={section.label ?? i} className="space-y-px">
+          {section.label ? <p className="px-2.5 pb-1 text-xs font-medium text-ink-subtle">{section.label}</p> : null}
           <NavLinks items={section.items} />
         </div>
       ))}
@@ -53,11 +53,11 @@ function NavLinks({ items }: { items: NavItem[] }) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "group flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-[background-color,color,transform] duration-200 active:scale-[0.98]",
-              active ? "bg-white/[0.09] font-medium text-ink shadow-[inset_0_0_0_1px_rgb(255_255_255/0.06)]" : "text-ink-muted hover:bg-white/[0.05] hover:text-ink",
+              "group flex items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 py-1.5 text-[13.5px] transition-colors duration-150",
+              active ? "bg-surface font-medium text-ink shadow-[inset_0_0_0_1px_var(--line)]" : "text-ink-muted hover:bg-surface-muted hover:text-ink",
             )}
           >
-            <svg viewBox="0 0 24 24" className={cn("size-[18px] shrink-0 transition-colors", active ? "text-brand-text" : "")} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <svg viewBox="0 0 24 24" className={cn("size-[17px] shrink-0", active ? "text-brand-text" : "text-ink-subtle group-hover:text-ink-muted")} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d={ICONS[item.icon]} />
             </svg>
             {item.label}

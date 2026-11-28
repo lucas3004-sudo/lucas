@@ -18,7 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!schema.ok) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 text-center">
-        <h1 className="text-[22px] font-semibold tracking-tight text-ink">Mise à jour en cours</h1>
+        <h1 className="font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.012em] text-ink">Mise à jour en cours</h1>
         <p className="mt-2 text-sm text-ink-muted">
           La base de données n&apos;est pas encore à jour ({schema.missing.length} étape(s) en attente). Vos données ne sont pas affectées.
           Réessayez dans quelques minutes.
@@ -55,7 +55,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     {
       label: "Outils",
       items: [
-        { href: "/app/assistant", label: "Assistant IA", icon: "sparkle" },
+        { href: "/app/assistant", label: "Assistant IA", icon: "chat" },
         { href: "/app/biens", label: "Estimations", icon: "building" },
         { href: "/app/investissement", label: "Investissement", icon: "chart" },
         { href: "/app/taches", label: "Tâches", icon: "check" },
@@ -79,23 +79,25 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   ];
 
   const account = (
-    <div className="border-t border-line pt-4">
-      <p className="truncate text-sm font-medium text-ink">{user.name}</p>
+    <div className="border-t border-line px-2.5 pt-3">
+      <p className="truncate text-[13px] font-medium text-ink">{user.name}</p>
       <p className="truncate text-xs text-ink-muted">{user.email}</p>
-      <Link href="/app/securite" className="mt-3 block text-xs font-medium text-ink-muted hover:text-ink">
-        Sécurité du compte{twoFactorOn ? "" : " (double authentification désactivée)"}
-      </Link>
-      <form action={signOutAction} className="mt-2">
-        <button type="submit" className="text-xs font-medium text-ink-muted hover:text-ink">
-          Se déconnecter
-        </button>
-      </form>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Link href="/app/securite" className="text-xs font-medium text-ink-muted hover:text-ink hover:underline">
+          Sécurité du compte{twoFactorOn ? "" : " (double authentification désactivée)"}
+        </Link>
+        <form action={signOutAction}>
+          <button type="submit" className="text-xs font-medium text-ink-muted hover:text-ink hover:underline">
+            Se déconnecter
+          </button>
+        </form>
+      </div>
     </div>
   );
 
   const agency = (
-    <div className="rounded-2xl border border-line bg-surface-muted px-3.5 py-3">
-      <p className="truncate text-sm font-medium text-ink" title={org.name}>
+    <div className="border-b border-line px-2.5 pb-3">
+      <p className="truncate text-[13px] font-semibold text-ink" title={org.name}>
         {org.name}
       </p>
       <p className="text-xs text-ink-muted">{ROLE_LABELS[role]}</p>
@@ -111,21 +113,19 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       >
         Aller au contenu
       </a>
-      {/* Barre latérale « nuit », comme le haut de la page d'accueil (D-059). */}
-      <aside className="night relative hidden overflow-hidden print:!hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-6 lg:px-4 lg:py-5">
-        <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-[radial-gradient(closest-side,rgb(226_85_58/0.35),transparent)]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-24 size-80 rounded-full bg-[radial-gradient(closest-side,rgb(236_150_60/0.18),transparent)]" />
-        <div className="relative px-1">
+      {/* Barre latérale claire et plate (D-075) : même papier que la page, séparée par un filet. */}
+      <aside className="hidden border-r border-line bg-canvas print:!hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-3.5 lg:px-3 lg:py-4">
+        <div className="px-2.5">
           <Logo />
         </div>
-        <div className="relative">{agency}</div>
-        <div className="relative -mx-1 flex-1 overflow-y-auto px-1">
+        {agency}
+        <div className="-mx-1 flex-1 overflow-y-auto px-1">
           <Nav sections={sections} />
         </div>
-        <div className="relative">{account}</div>
+        {account}
       </aside>
 
-      <details className="night menu-details group sticky top-0 z-30 lg:hidden print:hidden">
+      <details className="menu-details group sticky top-0 z-30 border-b border-line bg-surface lg:hidden print:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3">
           <Logo />
           <span className="text-sm font-medium text-ink-muted group-open:hidden">Menu</span>
@@ -139,21 +139,22 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </details>
 
-      <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-6 focus:outline-none sm:px-8 sm:py-10">
+      {/* Marge basse : le bouton d'aide flottant ne recouvre jamais les dernières commandes de la page. */}
+      <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 focus:outline-none sm:px-8 sm:pt-10">
         {access.reason === "essai" && role === "gerant" ? (
-          <div role="status" className="pop-in mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-brand-soft px-4 py-3 text-sm text-brand-text print:hidden">
+          <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-brand/15 bg-brand-soft px-3.5 py-2.5 text-sm text-brand-text print:hidden">
             <span>Essai gratuit : {access.daysLeft} jour(s) restant(s).</span>
             <Link href="/abonnement" className="font-medium underline">Choisir une formule</Link>
           </div>
         ) : null}
         {access.reason === "paiement_en_retard" && role === "gerant" ? (
-          <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] bg-warning-soft px-3.5 py-2.5 text-sm text-warning print:hidden">
+          <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-warning/20 bg-warning-soft px-3.5 py-2.5 text-sm text-warning print:hidden">
             <span>Le dernier paiement a échoué : accès maintenu encore {access.daysLeft} jour(s).</span>
             <Link href="/abonnement" className="font-medium underline">Mettre à jour la carte</Link>
           </div>
         ) : null}
         {remindTwoFactor ? (
-          <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] bg-warning-soft px-3.5 py-2.5 text-sm text-warning print:hidden">
+          <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-warning/20 bg-warning-soft px-3.5 py-2.5 text-sm text-warning print:hidden">
             <span>Votre rôle donne accès à toutes les données de l&apos;agence : activez la double authentification.</span>
             <Link href="/app/securite" className="font-medium underline">Activer</Link>
           </div>

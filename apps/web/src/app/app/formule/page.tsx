@@ -126,14 +126,14 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-3">
               <div>
                 <dt className="text-xs text-ink-muted">Ce mois-ci</dt>
-                <dd className="tabular font-display text-[22px] font-semibold text-ink" data-testid="credits-mois">{centsLabel(overage.month.cents)}</dd>
+                <dd className="tabular text-[22px] font-semibold text-ink" data-testid="credits-mois">{centsLabel(overage.month.cents)}</dd>
                 <dd className="text-xs text-ink-muted">
                   {fmt.number(overage.month.copilot)} échange(s), {fmt.number(overage.month.annonces)} annonce(s) au-delà du forfait
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-ink-muted">Plafond mensuel</dt>
-                <dd className="tabular font-display text-[22px] font-semibold text-ink" data-testid="credits-plafond">
+                <dd className="tabular text-[22px] font-semibold text-ink" data-testid="credits-plafond">
                   {overage.capCents === 0 ? "Désactivé" : centsLabel(overage.capCents)}
                 </dd>
                 <dd className="text-xs text-ink-muted">{overage.defaultCap ? "Réglage par défaut" : "Choisi par le gérant"} ; au-delà, l&apos;IA s&apos;arrête jusqu&apos;au {resetDay}.</dd>

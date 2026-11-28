@@ -55,7 +55,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
             key={s}
             aria-current={s === deal.stage ? "step" : undefined}
             className={cn(
-              "rounded-full px-3 py-1 text-xs font-medium",
+              "rounded-[var(--radius-tag)] px-2 py-1 text-xs font-medium",
               s === deal.stage ? "bg-brand text-brand-ink" : position >= 0 && i < position ? "bg-success-soft text-success" : "bg-surface-muted text-ink-muted",
             )}
           >
