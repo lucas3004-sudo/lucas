@@ -35,6 +35,11 @@
 
   --glow: 226 85 58;
 
+  /* Graphiques (D-074) : deux couleurs de séries, validées (daltonisme, contraste) par le script
+     du skill dataviz sur la surface claire puis sombre. Le texte garde les couleurs d'encre. */
+  --viz-1: #b13f20;
+  --viz-2: #257de0;
+
   /* Courbes d'animation (skills animate / apple-design) : sortie franche, déplacement à l'écran. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -64,6 +69,9 @@
     --danger: #f2877e;
     --danger-soft: #2e1512;
     --focus: #ff9a7a;
+
+    --viz-1: #e8714f;
+    --viz-2: #338ced;
   }
 }
 
@@ -112,6 +120,8 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-focus: var(--focus);
+  --color-viz-1: var(--viz-1);
+  --color-viz-2: var(--viz-2);
 
   /* Site public (page d'accueil) : couleurs définies dans _site/site.css, sous .site. */
   --color-s-bg: var(--s-bg);
