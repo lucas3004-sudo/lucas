@@ -20,10 +20,9 @@ export default async function PublicEstimationPage({ params }: Props) {
   return (
     <main className="page-in mx-auto flex min-h-dvh max-w-xl flex-col px-4 py-10 sm:py-16">
       <VisitBeacon />
-      <p className="text-sm font-medium text-brand-text">{page.name}</p>
-      <h1 className="mt-2 font-display text-[32px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[40px]">
-        Estimez votre bien <span className="font-serif text-[1.1em] italic text-brand-text">gratuitement.</span>
-      </h1>
+      <p className="text-sm font-semibold text-ink">{page.name}</p>
+      <h1 className="mt-2 font-display text-[32px] font-semibold leading-[1.12] tracking-[-0.012em] text-ink sm:text-[40px]">Estimez votre bien</h1>
+      <p className="mt-1 text-[15px] font-medium text-ink">Gratuit, sans engagement.</p>
       <p className="mt-3 text-[15px] text-ink-muted">
         Une première fourchette tout de suite, calculée sur les vraies ventes de votre quartier. Puis, si vous le souhaitez, un conseiller de {page.name} vous recontacte.
       </p>

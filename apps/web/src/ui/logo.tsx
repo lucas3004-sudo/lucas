@@ -9,13 +9,12 @@ export function LogoMark({ className = "size-7" }: { className?: string }) {
   );
 }
 
+/** Marque et nom, à l'encre (D-075) : le même « ImmoPilot » que sur le site public. */
 export function Logo() {
   return (
     <span className="inline-flex items-center gap-2.5 text-ink">
-      <LogoMark className="size-7 text-brand" />
-      <span className="text-[15px] font-semibold tracking-tight">
-        ImmoPilot <span className="font-medium text-ink-muted">AI</span>
-      </span>
+      <LogoMark className="size-7 text-ink" />
+      <span className="text-[15px] font-semibold tracking-[-0.01em]">ImmoPilot</span>
     </span>
   );
 }

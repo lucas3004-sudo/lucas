@@ -15,7 +15,7 @@ export default async function ChooseAgencyPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">Choisir une agence</h1>
+      <h1 className="font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.012em] text-ink">Choisir une agence</h1>
       <p className="mt-1.5 text-sm text-ink-muted">Vous êtes membre de plusieurs agences.</p>
       <ul className="mt-8 space-y-2">
         {orgs.map((org) => (

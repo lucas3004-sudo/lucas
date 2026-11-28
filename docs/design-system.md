@@ -1,44 +1,47 @@
-# Design system — ImmoPilot AI
+# Design system — ImmoPilot
 
-- **Date** : 20 novembre 2026, phase 3
-- **Choix** : le fondateur a demandé de construire directement, sans maquette préalable, avec un style moderne et sobre.
-- **Captures** : voir `docs/captures/` (bureau, thème sombre, mobile).
-- **Refonte « heure dorée »** (D-058, D-059, 23 novembre 2026) : la page d'accueil et tout le logiciel partagent la même palette chaude, les mêmes polices et les mêmes animations.
+- **Dernière refonte** : 28 novembre 2026, style « étude » (D-075), qui remplace l'ambiance « heure dorée » de D-058 et D-059.
+- **Pourquoi** : le fondateur trouvait que le site et le logiciel « faisaient IA à fond ». L'audit et les captures avant/après sont dans `docs/design/audit-design-2026-11.md` et `docs/captures/design-2026-11/`.
+- **Pour qui** : des gérants et des négociateurs d'agences indépendantes, qui confient au logiciel leurs clients et leurs mandats. Le ton visuel est celui d'un outil métier sérieux : une étude de notaire moderne, une banque privée, pas une démonstration de start-up.
 
 ## Principes
-1. **Sobre et dense en information.** Pas de cartes décoratives : chaque bloc affiche une donnée réelle ou une action réelle.
-2. **Aucun bouton sans action.** La navigation ne montre que les modules construits et testés. Les modules à venir apparaissent seulement comme une liste de texte, sans lien.
-3. **Lisibilité des chiffres.** Police Inter pour le texte, chiffres à largeur fixe (`.tabular`) dans les tableaux et indicateurs. Titres en **Sora** (`font-display`), mots mis en valeur en **Instrument Serif italique** (`font-serif italic`).
-4. **Accessibilité.** Contrastes suffisants dans les deux thèmes, focus visible, libellés sur tous les champs, navigation au clavier, `aria-current` sur la page active.
-5. **Thème sombre automatique**, selon le réglage de l'appareil.
-6. **Animations courtes et utiles.** Dans le logiciel, rien ne dépasse 350 ms : entrée de page en vague brève, pression des boutons, ouverture des menus, barres qui se remplissent. Les longues animations (scène qui défile, verre dépoli, bascule 3D) sont réservées à la page d'accueil. Tout est coupé si l'utilisateur réduit les mouvements.
+1. **Sobre et dense en information.** Chaque bloc affiche une donnée réelle ou une action réelle. Pas de décor : ni dégradé, ni lueur, ni verre dépoli, ni grille de points.
+2. **Une seule profondeur : le filet.** Les cartes ont une bordure fine ; l'ombre est réservée à ce qui flotte (menus, liste d'adresses, bouton d'aide).
+3. **Une seule couleur d'accent**, la brique, utilisée avec parcimonie : liens, élément actif du menu, focus, petites puces. L'action principale est à l'encre.
+4. **Titres droits.** Titres de page en Source Serif 4, jamais en italique décorative ni avec un mot mis en couleur ; pas de surtitre en capitales au-dessus d'un titre.
+5. **Lisibilité des chiffres.** Chiffres en Inter, de même largeur (`.tabular`) dans les tableaux, les prix et les indicateurs.
+6. **Chaque chiffre dit d'où il vient** (« Source : DVF, DGFiP · données au… », statuts Vérifiée / Déclarée / Estimée) : c'est la signature du produit, sur le site comme dans le logiciel.
+7. **Aucun bouton sans action.** La navigation ne montre que les modules construits et testés.
+8. **Accessibilité.** Texte à 4,5:1 au moins, bordure des champs à 3:1, focus visible, libellés sur tous les champs, navigation au clavier, `aria-current` sur la page active. Vérifié par l'audit axe-core de toutes les pages, en clair et en sombre.
+9. **Thème sombre automatique**, selon le réglage de l'appareil, avec les mêmes jetons.
+10. **Mouvement utile et court.** Fondu de 160 ms à l'arrivée sur une page du logiciel, pression des boutons, ouverture du menu mobile et des questions, barres de consommation. Pas de scène au défilement, de bascule 3D, de compteur qui défile ni d'animation en boucle. Tout est coupé si l'appareil demande moins de mouvement.
 
 ## Jetons (`apps/web/src/app/globals.css`)
 
 | Jeton | Rôle | Clair | Sombre |
 |---|---|---|---|
-| `canvas` | Fond de page (avec une lueur chaude très légère en haut) | #f6f1eb | #0f0a08 |
-| `surface` / `surface-muted` | Cartes, panneaux | #fffcf9 / #f1e9e0 | #18120f / #221a16 |
-| `line` / `line-strong` | Bordures | #e8dfd5 / #d6c8ba | #2e2520 / #43372f |
-| `ink` / `ink-muted` / `ink-subtle` | Texte principal, secondaire, discret | #1c1411 / #66574f / #6e5f57 | #f6eee8 / #bcaea5 / #a99b93 |
-| `brand` / `brand-text` | Terre cuite (accents, liens, éléments actifs) | #b13f20 / #9c361a | #f0896b / #ffab8f |
-| `success` / `warning` / `danger` | États | vert / ambre / rouge, chacun avec une variante `-soft` pour les fonds | — |
-| `viz-1` / `viz-2` | Séries des graphiques (D-074) ; validées par le script du skill dataviz (daltonisme, contraste) | #b13f20 / #257de0 | #e8714f / #338ced |
+| `canvas` | Fond de page et barre latérale | #f6f4ef | #121110 |
+| `surface` / `surface-muted` | Cartes, panneaux / fonds discrets | #fdfcf9 / #efece6 | #1a1917 / #242220 |
+| `line` / `line-strong` | Filets / séparations marquées | #e2ded5 / #cdc7bb | #302d29 / #47433d |
+| `control-line` | Bordure des champs de saisie (3:1) | #8f887c | #756f65 |
+| `ink` / `ink-muted` / `ink-subtle` | Texte principal, secondaire, discret | #1c1a17 / #57524a / #69635a | #f2efe9 / #b8b1a6 / #a59e93 |
+| `brand` / `brand-text` / `brand-soft` | Brique : accent, liens, fond léger | #8e3420 / #8a321e / #f5e6df | #df9478 / #eda88e / #36211a |
+| `success` / `warning` / `danger` | États, chacun avec une variante `-soft` pour les fonds | vert / ambre / rouge | — |
+| `viz-1` / `viz-2` | Séries des graphiques du tableau du fondateur (D-074) ; validées par le script du skill dataviz (daltonisme, contraste). Exception assumée à la couleur d'accent unique | #b13f20 / #257de0 | #e8714f / #338ced |
 
-- **Zone « nuit »** (classe `.night`) : mêmes jetons en valeurs sombres, quel que soit le thème. Utilisée pour la barre latérale, le menu mobile et la formule mise en avant.
-- **Boutons** : en pilule ; le bouton principal est à l'encre (sombre en thème clair, clair en thème sombre).
-- **Contrastes** : tous les couples texte/fond dépassent 4,5:1 (calculés, puis vérifiés par l'audit axe-core en CI).
-- **Rayons** : cartes 20 px, contrôles 12 px, boutons en pilule.
-- **Ombres** : douces et chaudes (`--shadow-card`, `--shadow-pop`).
-- **Règle** : les composants n'utilisent que ces jetons, jamais de couleur en dur. Seul le panneau de marque de la page de connexion utilise une couleur fixe.
+- **Contrastes calculés** (texte sur chaque fond) : de 5,0:1 (texte discret sur fond discret) à 15,8:1, dans les deux thèmes.
+- **Arrondis** : cartes 10 px (`--radius-card`), contrôles et boutons 7 px (`--radius-control`), étiquettes 5 px (`--radius-tag`). Pas de pilule.
+- **Polices** : `font-display` = Source Serif 4 (titres) ; `font-sans` = Inter (tout le reste). Les deux sont hébergées par le site (paquets `@fontsource-variable`), conformément à la CSP.
+- **Règle** : les composants n'utilisent que ces jetons, jamais de couleur en dur. Exceptions documentées : couleurs officielles des étiquettes DPE, couleurs des repères de la carte (D-055).
 
 ## Composants (`apps/web/src/ui/`)
-- `Button`, `LinkButton`, `buttonClass` : variantes `primary`, `secondary`, `ghost`, `danger` ; tailles `sm` et `md`.
-- `Input`, `Select`, `Field` : libellé, aide, champ.
-- `Card`, `CardHeader`, `CardBody`, `PageHeader`, `Badge`, `Alert`.
-- `SubmitButton` (état d'envoi), `CopyField` (lien à copier) : composants côté navigateur.
-- `Logo`, `LogoMark` : un toit dont l'intérieur forme une flèche de navigation (« pilote »).
+- `Button`, `LinkButton`, `buttonClass` : variantes `primary` (encre), `secondary`, `ghost`, `danger` ; tailles `sm` et `md`.
+- `Input`, `Select`, `Textarea`, `Check`, `Field` : libellé, aide, champ.
+- `Card`, `CardHeader`, `CardBody`, `PageHeader` (titre en Source Serif, filet dessous, actions qui passent à la ligne), `Badge` (étiquette), `Alert`.
+- `SubmitButton`, `ActionForm`, `CopyField`, `ConfirmSubmit`, `CopyTextButton` : composants côté navigateur.
+- `StatusBadge`, `SourceLine`, `MissingNote` : provenance des données.
+- `Logo`, `LogoMark` : un toit dont l'intérieur forme une flèche de navigation, à l'encre, avec le nom « ImmoPilot ».
 
-## À venir
-- Composant de **provenance des données** (valeur, statut vérifiée / déclarée / estimée / hypothèse / manquante, source et date), en phase 4.
-- Tableaux de données triables, graphiques (selon les règles de visualisation), en phase 4.
+## Site public
+- Mêmes jetons et mêmes polices que le logiciel (plus de palette séparée).
+- Captures de la page d'accueil : `apps/web/public/accueil/`, prises dans le logiciel avec une agence nommée « Agence de démonstration » (ventes DVF réelles), en clair et en sombre. Les bandeaux d'essai et le bouton d'aide sont masqués sur ces captures. À refaire quand l'interface change.

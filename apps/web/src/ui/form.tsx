@@ -2,8 +2,8 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "./cn";
 
 const control =
-  "w-full rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 text-sm text-ink " +
-  "placeholder:text-ink-subtle hover:border-ink-subtle focus:border-focus focus:outline-none " +
+  "w-full rounded-[var(--radius-control)] border border-control-line bg-surface px-3 text-sm text-ink " +
+  "placeholder:text-ink-subtle hover:border-ink-muted focus:border-focus focus:outline-none " +
   "focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
@@ -18,7 +18,7 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
 export function Check({ label, className, ...props }: ComponentProps<"input"> & { label: ReactNode }) {
   return (
     <label className={cn("inline-flex cursor-pointer items-center gap-2 text-sm text-ink", className)}>
-      <input type="checkbox" className="size-4 rounded border-line-strong accent-brand" {...props} />
+      <input type="checkbox" className="size-4 rounded border-control-line accent-brand" {...props} />
       {label}
     </label>
   );

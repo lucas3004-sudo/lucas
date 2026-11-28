@@ -29,7 +29,7 @@ describe("formules et quotas (D-014)", () => {
       "Quota atteint pour la formule Solo : dossiers de biens ce mois-ci (40 sur 40). Le compteur repart à zéro le 1er du mois.",
     );
     expect(quotaMessage(PLANS.essai, "copilot", checkQuota(PLANS.essai, "copilot", 0))).toBe(
-      "Échanges avec le Copilot ce mois-ci : non inclus dans la formule Essai (préproduction).",
+      "Échanges avec l'assistant IA ce mois-ci : non inclus dans la formule Essai (préproduction).",
     );
   });
 });

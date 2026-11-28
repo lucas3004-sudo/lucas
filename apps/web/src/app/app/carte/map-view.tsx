@@ -383,7 +383,7 @@ export function MapView({ properties }: { properties: MapProperty[] }) {
             <legend className="text-[13px] font-medium text-ink">Équipements (tous requis)</legend>
             <div className="mt-1.5 flex flex-wrap gap-2">
               {Object.entries(PROPERTY_FEATURES).map(([k, label]) => (
-                <label key={k} className={cn("inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--focus)]", filters.features.has(k) ? "border-brand bg-brand-soft text-brand-text" : "border-line-strong text-ink")}>
+                <label key={k} className={cn("inline-flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] border px-2.5 py-1 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--focus)]", filters.features.has(k) ? "border-brand bg-brand-soft text-brand-text" : "border-line-strong text-ink")}>
                   <input type="checkbox" className="sr-only" checked={filters.features.has(k)} onChange={() => set("features", toggleIn(filters.features, k))} />
                   {label}
                 </label>

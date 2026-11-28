@@ -11,7 +11,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <VisitBeacon />
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">Connexion</h1>
+      <h1 className="font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.012em] text-ink">Connexion</h1>
       <p className="mt-1.5 text-sm text-ink-muted">Accédez à l&apos;espace de votre agence.</p>
       <div className="mt-8">
         <SignInForm invitation={invitation} />

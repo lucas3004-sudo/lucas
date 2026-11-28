@@ -17,7 +17,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ id:
     const query = `?invitation=${encodeURIComponent(id)}`;
     return (
       <>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Vous êtes invité(e)</h1>
+        <h1 className="font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.012em] text-ink">Vous êtes invité(e)</h1>
         <p className="mt-1.5 text-sm text-ink-muted">
           Pour rejoindre l&apos;agence, connectez-vous ou créez un compte avec l&apos;adresse e-mail qui a reçu
           l&apos;invitation.
@@ -42,7 +42,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ id:
   if (!invitation || invitation.status !== "pending") {
     return (
       <>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Invitation indisponible</h1>
+        <h1 className="font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.012em] text-ink">Invitation indisponible</h1>
         <div className="mt-6">
           <Alert tone="warning">
             Cette invitation est introuvable, expirée, déjà utilisée, ou destinée à une autre adresse que{" "}
@@ -59,7 +59,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ id:
   const role = invitation.role && isAgencyRole(invitation.role) ? ROLE_LABELS[invitation.role] : invitation.role;
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">Rejoindre {invitation.organizationName}</h1>
+      <h1 className="font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.012em] text-ink">Rejoindre {invitation.organizationName}</h1>
       <p className="mt-1.5 text-sm text-ink-muted">
         {invitation.inviterEmail} vous invite à rejoindre l&apos;agence avec le rôle <strong>{role}</strong>.
       </p>

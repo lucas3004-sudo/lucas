@@ -118,7 +118,7 @@ export default async function ListingPage({ params, searchParams }: { params: Pr
                 <a
                   href={`/api/v1/proprietes/${property.id}/pack`}
                   download
-                  className="press inline-flex h-9 items-center rounded-full border border-line-strong bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-muted"
+                  className="inline-flex h-9 items-center rounded-[var(--radius-control)] border border-line-strong bg-surface px-3.5 text-sm font-medium text-ink hover:border-control-line hover:bg-surface-muted"
                 >
                   Télécharger le pack (texte et photos)
                 </a>

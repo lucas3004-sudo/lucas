@@ -161,12 +161,12 @@ async function ActivityCard({ property }: { property: NonNullable<Awaited<Return
   ];
   return (
     <section aria-labelledby="historique">
-      <h2 id="historique" className="mb-3 font-display text-lg font-semibold tracking-[-0.02em] text-ink">Historique et activité</h2>
+      <h2 id="historique" className="mb-3 text-base font-semibold tracking-[-0.01em] text-ink">Historique et activité</h2>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3" data-testid="activite">
         {tiles.map(([k, v, sub]) => (
-          <div key={k} className="rounded-2xl border border-line bg-surface p-3.5">
+          <div key={k} className="rounded-[var(--radius-card)] border border-line bg-surface p-3.5">
             <dt className="text-xs text-ink-muted">{k}</dt>
-            <dd className="mt-1 font-display text-xl font-semibold tracking-[-0.02em] text-ink">{v}</dd>
+            <dd className="tabular mt-1 text-xl font-semibold tracking-[-0.01em] text-ink">{v}</dd>
             {sub ? <dd className="text-xs text-ink-muted">{sub}</dd> : null}
           </div>
         ))}
@@ -246,7 +246,7 @@ export default async function PropertySheetPage({ params }: { params: Promise<{ 
             {property.features.length ? (
               <ul className="mt-4 flex flex-wrap gap-2" aria-label="Équipements">
                 {property.features.map((f) => (
-                  <li key={f} className="rounded-full border border-line-strong px-3 py-1 text-sm text-ink">{PROPERTY_FEATURES[f]}</li>
+                  <li key={f} className="rounded-[var(--radius-tag)] border border-line-strong px-2 py-0.5 text-sm text-ink">{PROPERTY_FEATURES[f]}</li>
                 ))}
               </ul>
             ) : null}
