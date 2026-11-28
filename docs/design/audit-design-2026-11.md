@@ -95,12 +95,14 @@ Mêmes écrans, même compte de démonstration, en haute définition. Dossiers :
 
 Sur les captures du logiciel, les bandeaux « Essai gratuit » et « activez la double authentification » sont visibles : c'est l'état réel d'un compte en essai. Ils sont masqués sur les captures de la page d'accueil (un abonné ne les voit pas).
 
-## Vérifications (28 novembre 2026)
+## Vérifications (28 novembre 2026, branche fusionnée avec le tableau du fondateur)
 
 - Types (`pnpm -r typecheck`) et règles de code (`pnpm lint`) : sans erreur.
-- Tests unitaires : logiciel 62 sur 62, règles métier 154 sur 154 (1 test ignoré, comme avant).
+- Tests unitaires : logiciel 83 sur 83, règles métier 154 sur 154 (1 test ignoré, comme avant).
 - Accessibilité WCAG 2.1 AA (`accessibilite.spec.ts`) : 5 tests sur 5, toutes les pages en clair et en sombre, page d'accueil entière et en mouvements réduits, téléphone 390 px sans défilement horizontal.
-- Suite complète de bout en bout : 33 tests réussis, 1 en échec et 7 non lancés, tous dans `crm.spec.ts`. Cause : le service des communes `geo.api.gouv.fr` est injoignable depuis l'environnement de travail (connexion coupée par le réseau), ce qui bloque l'enregistrement d'un profil avec un code postal ; les 7 tests suivants du même fichier dépendent de ce profil. Sans le seul champ « codes postaux », les 10 tests du fichier passent.
+- Suite complète de bout en bout : 34 tests réussis, 2 en échec, 7 non lancés.
+  - `crm.spec.ts` : le service des communes `geo.api.gouv.fr` est injoignable depuis l'environnement de travail, ce qui bloque l'enregistrement d'un profil avec un code postal ; les 7 tests suivants du fichier dépendent de ce profil. Sans le seul champ « codes postaux », les 10 tests du fichier passent.
+  - `fondateur.spec.ts` : ce test demande que le serveur soit lancé avec `PLATFORM_ADMIN_EMAILS` (comme en CI). Relancé avec ce réglage : 2 tests sur 2.
 
 ## Ce qui reste à faire
 
