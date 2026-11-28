@@ -121,7 +121,8 @@ export default async function Home() {
   const session = await getSession();
   const loggedIn = Boolean(session);
   const aiOn = aiConfig().enabled;
-  const fromPrice = Math.min(...PAID_PLANS.map((id) => monthlyPrice(PLANS[id]) ?? Infinity));
+  // Prix d'entrée pour une agence : la formule Investisseur (particuliers) n'en fait pas partie.
+  const fromPrice = Math.min(...PAID_PLANS.filter((id) => id !== "investisseur").map((id) => monthlyPrice(PLANS[id]) ?? Infinity));
 
   const faq = [
     {
@@ -217,7 +218,7 @@ export default async function Home() {
             <dl className="divide-y divide-line border-y border-line text-sm lg:col-span-5">
               {[
                 ["Essai", "14 jours gratuits, sans carte bancaire"],
-                ["Prix", `À partir de ${fmt.euros(fromPrice)} HT par mois, sans engagement`],
+                ["Prix", `À partir de ${fmt.euros(fromPrice)} HT par mois pour une agence, sans engagement`],
                 ["Données", "Ventes DVF, diagnostics de l'ADEME, Géorisques, loyers de l'ANIL"],
                 ["Accès", "Dans le navigateur, sur ordinateur et sur téléphone"],
               ].map(([k, value]) => (
