@@ -112,3 +112,16 @@ Garde-fous :
 - plafond de dépenses à régler aussi chez Anthropic, sur https://console.anthropic.com/settings/limits.
 
 Chaque appel est enregistré dans `app.ai_runs` (jetons et coût en micro-dollars), sans le texte des questions ni des réponses.
+
+## 10. E-mails (Brevo, D-076)
+Sans clé, aucun e-mail ne part : pas de mot de passe oublié, pas de confirmation d'adresse, invitations par lien à copier.
+
+Pour les allumer, dans Vercel (https://vercel.com/lucasblaevoet30-7777s-projects/lucas/settings/environment-variables, cases Production et Preview), puis redéployer :
+
+| Variable | Valeur | Rôle |
+|---|---|---|
+| `BREVO_API_KEY` | la clé créée chez Brevo | allume les e-mails |
+| `EMAIL_FROM` | l'adresse d'expédition validée chez Brevo | expéditeur (obligatoire avec la clé) |
+| `EMAIL_FROM_NAME` | `ImmoPilot` (facultatif, valeur par défaut) | nom affiché |
+
+La migration 0032 doit être appliquée avant le déploiement (section 2). Pas à pas complet, données confiées à Brevo et vérifications du premier envoi : `docs/emails.md`.

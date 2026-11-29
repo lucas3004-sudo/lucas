@@ -6,7 +6,7 @@
  * reçoit une erreur 500 (panne simulée).
  * Jamais utilisé en ligne : seul le fichier playwright.emails.config.ts le démarre.
  */
-/* global process, console */
+/* global process, console, URL */
 import { createServer } from "node:http";
 
 const PORT = Number(process.env.MOCK_BREVO_PORT ?? 3998);
