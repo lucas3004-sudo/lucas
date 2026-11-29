@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { publicEstimationPage } from "@/lib/public/estimation";
 import { LogoMark } from "@/ui/logo";
+import { LegalLinks } from "../../_site/legal-links";
 import { VisitBeacon } from "../../_site/visit-beacon";
 import { EstimationFlow } from "./flow";
 
@@ -29,9 +30,12 @@ export default async function PublicEstimationPage({ params }: Props) {
       <div className="mt-8">
         <EstimationFlow slug={slug} agency={page.name} />
       </div>
-      <p className="mt-auto flex items-center gap-2 pt-12 text-xs text-ink-subtle">
-        <LogoMark className="size-4" /> Page proposée par {page.name} avec ImmoPilot.
-      </p>
+      <footer className="mt-auto space-y-2 pt-12 text-xs text-ink-subtle">
+        <p className="flex items-center gap-2">
+          <LogoMark className="size-4" /> Page proposée par {page.name} avec ImmoPilot.
+        </p>
+        <LegalLinks only={["mentions", "confidentialite"]} label="Informations légales d'ImmoPilot" />
+      </footer>
     </main>
   );
 }

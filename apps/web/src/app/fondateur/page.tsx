@@ -4,10 +4,12 @@
  * Réservé aux adresses de PLATFORM_ADMIN_EMAILS avec la double authentification ; pour toute
  * autre personne, la page n'existe pas (404). Aucun lien n'y mène depuis le logiciel des agences.
  */
+import { TRIAL_DAYS } from "@immopilot/domain";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { billingEnabled } from "@/lib/billing/stripe";
 import { founderAccess, loadPlatformStats } from "@/lib/fondateur/server";
 import { AGENCY_STATE_LABELS, pageLabel, parseStatsPeriod, STATS_PERIODS, summarize } from "@/lib/fondateur/summary";
 import { fmt } from "@/lib/format";
@@ -109,7 +111,7 @@ export default async function FounderPage({ searchParams }: { searchParams: Prom
 
   const days = parseStatsPeriod((await searchParams).periode);
   const raw = await loadPlatformStats(access.userId, days);
-  const s = summarize(raw);
+  const s = summarize(raw, new Date(), { cardRequired: billingEnabled() });
   const dayList = raw.series.map((d) => d.day);
   const measured = (day: string) => s.measuredFrom !== null && day >= s.measuredFrom;
   const period = `du ${fmt.date(raw.from)} au ${fmt.date(raw.to)}`;
@@ -265,7 +267,8 @@ export default async function FounderPage({ searchParams }: { searchParams: Prom
             </table>
           </div>
           <ul className="divide-y divide-line border-t border-line text-sm">
-            <li className="flex justify-between px-5 py-2.5"><span className="text-ink">Essais gratuits en cours (14 jours)</span><span className="tabular font-medium text-ink">{fmt.number(s.trials)}</span></li>
+            <li className="flex justify-between px-5 py-2.5"><span className="text-ink">Essais gratuits en cours ({TRIAL_DAYS} jours)</span><span className="tabular font-medium text-ink">{fmt.number(s.trials)}</span></li>
+            {s.noCard ? <li className="flex justify-between px-5 py-2.5"><span className="text-ink">Inscrites, carte pas encore enregistrée</span><span className="tabular font-medium text-ink">{fmt.number(s.noCard)}</span></li> : null}
             <li className="flex justify-between px-5 py-2.5"><span className="text-ink">Essais terminés sans abonnement</span><span className="tabular font-medium text-ink">{fmt.number(s.trialsEnded)}</span></li>
             <li className="flex justify-between gap-3 px-5 py-2.5">
               <span className="text-ink">Paiements en retard (non comptés dans le revenu)</span>

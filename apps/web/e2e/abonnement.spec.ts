@@ -1,5 +1,5 @@
 /**
- * Page d'accueil publique, essai gratuit de 14 jours et page d'abonnement (D-057).
+ * Page d'accueil publique, essai gratuit de 7 jours et page d'abonnement (D-057).
  * Sans clé Stripe (CI), le paiement est annoncé « en cours d'activation » et les boutons sont inactifs.
  */
 import { expect, test } from "@playwright/test";
@@ -23,15 +23,16 @@ test("un visiteur découvre ImmoPilot, démarre l'essai gratuit et voit les form
   await page.getByLabel("Adresse e-mail professionnelle").fill(`abonnement-${run}@test.invalid`);
   await page.getByLabel("Mot de passe").fill("motdepasse-de-test-1234");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await page.getByLabel("Nom de l'agence").fill(`Agence Abonnement ${run}`);
+  await page.getByLabel("Nom de l'agence", { exact: true }).fill(`Agence Abonnement ${run}`);
+  await page.getByLabel(/J'accepte, au nom de l'agence/).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour Paula" })).toBeVisible();
 
   // Essai gratuit : le gérant voit les jours restants.
-  await expect(page.getByText("Essai gratuit : 14 jour(s) restant(s).")).toBeVisible();
+  await expect(page.getByText("Essai gratuit : 7 jour(s) restant(s).")).toBeVisible();
   await page.getByRole("link", { name: "Choisir une formule" }).click();
   await expect(page.getByRole("heading", { name: `Abonnement de Agence Abonnement ${run}` })).toBeVisible();
-  await expect(page.getByText(/Essai gratuit : 14 jour\(s\) restant\(s\), jusqu'au/)).toBeVisible();
+  await expect(page.getByText(/Essai gratuit : 7 jour\(s\) restant\(s\), jusqu'au/)).toBeVisible();
   await expect(page.getByText("Le paiement en ligne est en cours d'activation.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Choisir Pro" })).toBeDisabled();
 

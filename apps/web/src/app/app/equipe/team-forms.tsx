@@ -15,7 +15,7 @@ export function InviteForm({ roles }: { roles: RoleOption[] }) {
       {state.error ? <Alert tone="danger">{state.error}</Alert> : null}
       {state.success ? (
         <div className="space-y-2">
-          <Alert tone="success">{state.success} Transmettez-lui ce lien :</Alert>
+          <Alert tone="success">{state.success}</Alert>
           {state.link ? <CopyField value={state.link} label="Lien d'invitation" /> : null}
         </div>
       ) : null}

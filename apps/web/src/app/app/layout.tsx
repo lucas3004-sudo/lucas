@@ -9,6 +9,7 @@ import { agencyAccess } from "@/lib/billing/subscription";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { runDailyAgents } from "@/lib/agents/run";
+import { agencyTerms } from "@/lib/legal/acceptance";
 import { HelpButton } from "./help-button";
 import { Nav, type NavSection } from "./nav";
 
@@ -28,7 +29,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
   const ctx = await requireAgency();
   const { user, org, role } = ctx;
-  // Après l'essai de 14 jours, il faut un abonnement payé (D-057). Les données restent conservées.
+  // Essai de 7 jours, avec carte enregistrée quand le paiement en ligne est activé (D-079) ;
+  // ensuite, il faut un abonnement payé (D-057). Les données restent conservées.
   const { access } = await agencyAccess(ctx);
   if (!access.allowed) redirect("/abonnement");
   // Passage automatique des agents (D-064) : une fois par jour, après l'envoi de la page.
@@ -36,6 +38,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const session = await getSession();
   const twoFactorOn = Boolean((session?.user as { twoFactorEnabled?: boolean | null } | undefined)?.twoFactorEnabled);
   const remindTwoFactor = (role === "gerant" || role === "manager") && !twoFactorOn;
+  // CGV et contrat de traitement (D-077) : invitation du gérant, sans jamais couper l'accès.
+  const terms = role === "gerant" ? await agencyTerms(ctx) : null;
 
   // Seuls les modules réellement construits apparaissent (aucun lien vers une page vide).
   // Menu simplifié (D-060) : 7 entrées pour le travail de tous les jours, puis outils et agence.
@@ -143,14 +147,27 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 focus:outline-none sm:px-8 sm:pt-10">
         {access.reason === "essai" && role === "gerant" ? (
           <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-brand/15 bg-brand-soft px-3.5 py-2.5 text-sm text-brand-text print:hidden">
-            <span>Essai gratuit : {access.daysLeft} jour(s) restant(s).</span>
-            <Link href="/abonnement" className="font-medium underline">Choisir une formule</Link>
+            <span>
+              Essai gratuit : {access.daysLeft} jour(s) restant(s).
+              {access.cardOnFile ? " Votre abonnement démarrera ensuite automatiquement, sauf résiliation." : null}
+            </span>
+            <Link href="/abonnement" className="font-medium underline">{access.cardOnFile ? "Voir mon abonnement" : "Choisir une formule"}</Link>
           </div>
         ) : null}
         {access.reason === "paiement_en_retard" && role === "gerant" ? (
           <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-warning/20 bg-warning-soft px-3.5 py-2.5 text-sm text-warning print:hidden">
             <span>Le dernier paiement a échoué : accès maintenu encore {access.daysLeft} jour(s).</span>
             <Link href="/abonnement" className="font-medium underline">Mettre à jour la carte</Link>
+          </div>
+        ) : null}
+        {terms && terms.status !== "a_jour" ? (
+          <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink print:hidden">
+            <span>
+              {terms.status === "a_accepter"
+                ? "Acceptez, au nom de l'agence, les CGV et le contrat de traitement des données."
+                : "Une nouvelle version des CGV ou du contrat de traitement des données est à accepter."}
+            </span>
+            <Link href="/app/parametres#conditions" className="font-medium underline">Lire et accepter</Link>
           </div>
         ) : null}
         {remindTwoFactor ? (

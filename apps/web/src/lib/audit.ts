@@ -48,7 +48,8 @@ export type AuditAction =
   | "biens.export_poliris"
   | "bien_agence.prospection"
   | "bien_agence.proprietaire"
-  | "bien_agence.note";
+  | "bien_agence.note"
+  | "agence.conditions_acceptees";
 
 export const AUDIT_LABELS: Record<AuditAction, string> = {
   "agence.creee": "Agence créée",
@@ -94,6 +95,7 @@ export const AUDIT_LABELS: Record<AuditAction, string> = {
   "bien_agence.prospection": "Statut de prospection d'un bien modifié",
   "bien_agence.proprietaire": "Propriétaire d'un bien renseigné",
   "bien_agence.note": "Note de prospection ajoutée",
+  "agence.conditions_acceptees": "CGV et contrat de traitement des données acceptés",
 };
 
 export async function audit(params: {

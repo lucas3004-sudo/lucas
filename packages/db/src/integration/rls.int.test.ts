@@ -810,6 +810,18 @@ describe("abonnements (migration 0020)", () => {
     await expect(withTenant(pool, { orgId: A, userId: users.gerantA }, apply("00000000-0000-4000-8000-000000000000", "actif", "pro", null)))
       .rejects.toMatchObject({ code: "23503" });
   });
+
+  it("essai de 7 jours avec carte (migration 0033) : statut « essai » accepté, quotas de la formule ; statut inconnu refusé", async () => {
+    await withTenant(pool, { orgId: A, userId: users.gerantA }, apply(A, "essai", "solo", "sub_TestA1"));
+    await withTenant(pool, { orgId: A, userId: users.gerantA }, async (_db, c) => {
+      expect((await c.query("SELECT status, plan FROM app.agency_subscriptions")).rows).toEqual([{ status: "essai", plan: "solo" }]);
+      expect((await c.query("SELECT plan FROM app.agency_plans")).rows).toEqual([{ plan: "solo" }]);
+    });
+    await expect(withTenant(pool, { orgId: A, userId: users.gerantA }, apply(A, "gratuit", "solo", "sub_TestA1")))
+      .rejects.toMatchObject({ code: "23514" });
+    // Retour à l'état laissé par le test précédent (abonnement résilié, quotas par défaut).
+    await withTenant(pool, { orgId: A, userId: users.gerantA }, apply(A, "annule", "solo", "sub_TestA1"));
+  });
 });
 
 describe("crédits IA à l'usage (migration 0024)", () => {
@@ -1341,3 +1353,58 @@ describe("durées de conservation (migration 0030)", () => {
   });
 });
 
+describe("acceptation des CGV et du contrat de traitement des données (migration 0031)", () => {
+  const accept = (orgId: string, by: string, opts: { cgv?: string; dpa?: string; at?: string } = {}) =>
+    (_db: unknown, c: pg.PoolClient) =>
+      c.query(
+        `INSERT INTO app.legal_acceptances (org_id, cgv_version, dpa_version, accepted_by, accepted_by_name, accepted_by_email, accepted_at)
+         VALUES ($1, $2, $3, $4, 'Nom du signataire', 'signataire@test.invalid', coalesce($5::timestamptz, now())) RETURNING id`,
+        [orgId, opts.cgv ?? "2026-11-28", opts.dpa ?? "2026-11-28", by, opts.at ?? null],
+      );
+
+  it("le gérant accepte au nom de l'agence (contrôle positif) ; l'agence lit son acceptation, l'autre agence non", async () => {
+    const { rows } = await withTenant(pool, { orgId: A, userId: users.gerantA }, accept(A, users.gerantA, { cgv: "2026-11-27" }));
+    const id = rows[0].id;
+    // Toute l'agence voit la version acceptée, y compris la lecture seule.
+    for (const userId of [users.gerantA, users.negoA, users.lectureA]) {
+      await withTenant(pool, { orgId: A, userId }, async (_db, c) => {
+        const found = (await c.query(`SELECT cgv_version, dpa_version, accepted_by, accepted_by_name FROM app.legal_acceptances WHERE id = $1`, [id])).rows;
+        expect(found).toEqual([{ cgv_version: "2026-11-27", dpa_version: "2026-11-28", accepted_by: users.gerantA, accepted_by_name: "Nom du signataire" }]);
+      });
+    }
+    // L'autre agence ne la voit pas, et ne peut pas écrire dans l'agence A.
+    await withTenant(pool, { orgId: B, userId: users.gerantB }, async (_db, c) => {
+      expect(await count(c, "app.legal_acceptances", "id = $1", [id])).toBe(0);
+      expect(await count(c, "app.legal_acceptances", "org_id = $1", [A])).toBe(0);
+    });
+    await expectDenied(withTenant(pool, { orgId: B, userId: users.gerantB }, accept(A, users.gerantB)));
+    // Le gérant de B qui se place dans le contexte de A n'en est pas membre : rien à lire, rien à écrire.
+    await withTenant(pool, { orgId: A, userId: users.gerantB }, async (_db, c) => expect(await count(c, "app.legal_acceptances")).toBe(0));
+    await expectDenied(withTenant(pool, { orgId: A, userId: users.gerantB }, accept(A, users.gerantB)));
+    // Sans contexte : rien.
+    const c = await pool.connect();
+    try {
+      expect(await count(c, "app.legal_acceptances")).toBe(0);
+    } finally {
+      c.release();
+    }
+  });
+
+  it("la lecture seule et le négociateur ne peuvent pas accepter ; le gérant n'accepte ni au nom d'un autre ni à une autre date", async () => {
+    await expectDenied(withTenant(pool, { orgId: A, userId: users.lectureA }, accept(A, users.lectureA)));
+    await expectDenied(withTenant(pool, { orgId: A, userId: users.negoA }, accept(A, users.negoA)));
+    await expectDenied(withTenant(pool, { orgId: A, userId: users.gerantA }, accept(A, users.negoA)));
+    await expectDenied(withTenant(pool, { orgId: A, userId: users.gerantA }, accept(A, users.gerantA, { at: new Date(Date.now() - 365 * 86_400_000).toISOString() })));
+    // Contrôle positif : la même écriture, par le gérant, en son nom et maintenant, passe.
+    const before = await withTenant(pool, { orgId: A, userId: users.lectureA }, (_db, c) => count(c, "app.legal_acceptances"));
+    await withTenant(pool, { orgId: A, userId: users.gerantA }, accept(A, users.gerantA));
+    expect(await withTenant(pool, { orgId: A, userId: users.lectureA }, (_db, c) => count(c, "app.legal_acceptances"))).toBe(before + 1);
+  });
+
+  it("une acceptation ne se modifie ni ne s'efface, même par le gérant ; les versions ont la forme AAAA-MM-JJ", async () => {
+    await expectDenied(withTenant(pool, { orgId: A, userId: users.gerantA }, (_db, c) => c.query(`UPDATE app.legal_acceptances SET cgv_version = '2030-01-01'`)));
+    await expectDenied(withTenant(pool, { orgId: A, userId: users.gerantA }, (_db, c) => c.query(`DELETE FROM app.legal_acceptances`)));
+    await expect(withTenant(pool, { orgId: A, userId: users.gerantA }, accept(A, users.gerantA, { dpa: "v2" }))).rejects.toMatchObject({ code: "23514" });
+    await withTenant(pool, { orgId: A, userId: users.gerantA }, async (_db, c) => expect(await count(c, "app.legal_acceptances")).toBeGreaterThanOrEqual(2));
+  });
+});

@@ -5,6 +5,7 @@ import { canEditAgencyName, canEditSettings } from "@/lib/agency/rules";
 import { getAgencySettings } from "@/lib/agency/settings";
 import { agencyMembers } from "@/lib/crm/data";
 import { EXPORT_DATASETS } from "@/lib/export/agency";
+import { agencyTerms } from "@/lib/legal/acceptance";
 import { publicPageSettings } from "@/lib/public/settings";
 import { setPublicPageAction } from "@/lib/public/settings-actions";
 import { appUrl } from "@/lib/server/env";
@@ -13,6 +14,7 @@ import { Check, Field, Select } from "@/ui/form";
 import { buttonClass } from "@/ui/button";
 import { Alert, Card, CardBody, CardHeader, PageHeader } from "@/ui/surface";
 import { SettingsForm } from "./settings-form";
+import { TermsCard } from "./terms-card";
 
 export const metadata: Metadata = { title: "Paramètres" };
 
@@ -22,10 +24,10 @@ const PAGE_MESSAGES: Record<string, { tone: "success" | "danger"; text: string }
   droits: { tone: "danger", text: "Seuls le gérant et les managers peuvent régler cette page." },
 };
 
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ page?: string; conditions?: string }> }) {
   const ctx = await requireAgency();
-  const [settings, publicPage, members, { page: pageStatus }] = await Promise.all([
-    getAgencySettings(ctx), publicPageSettings(ctx), agencyMembers(ctx.org.id), searchParams,
+  const [settings, publicPage, members, terms, { page: pageStatus, conditions: termsStatus }] = await Promise.all([
+    getAgencySettings(ctx), publicPageSettings(ctx), agencyMembers(ctx.org.id), agencyTerms(ctx), searchParams,
   ]);
   const canManagePage = ctx.role === "gerant" || ctx.role === "manager";
   const publicUrl = `${appUrl()}/estimer/${ctx.org.slug}`;
@@ -52,6 +54,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           canRename={canEditAgencyName(ctx.role)}
         />
       </Card>
+
+      <TermsCard state={terms} isGerant={ctx.role === "gerant"} status={termsStatus} />
 
       <div id="page-estimation" className="mt-4 scroll-mt-20">
         <Card>

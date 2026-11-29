@@ -44,7 +44,8 @@ test.describe.serial("CRM et matching", () => {
   test("le gérant crée l'agence et invite deux négociateurs", async ({ page }) => {
     await page.goto("/inscription");
     await signUp(page, gerant);
-    await page.getByLabel("Nom de l'agence").fill(`Agence CRM ${run}`);
+    await page.getByLabel("Nom de l'agence", { exact: true }).fill(`Agence CRM ${run}`);
+    await page.getByLabel(/J'accepte, au nom de l'agence/).check();
     await page.getByRole("button", { name: "Créer l'agence" }).click();
     await expect(page.getByRole("heading", { name: "Bonjour Gaëlle" })).toBeVisible();
     for (const user of [hugo, ines]) {

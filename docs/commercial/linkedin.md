@@ -406,7 +406,7 @@ Si la personne donne une date, notez-la dans le tableau et arrêtez les relances
 
 ### 7.3 « Combien ça coûte ? »
 
-> Les prix sont publics, hors taxes, par mois et sans engagement. Pour une agence : la formule Agency à 249 € pour 3 utilisateurs, puis 49 € par utilisateur supplémentaire. Pour une personne seule : Solo à 59 € ou Pro à 99 €. Il y a 14 jours d'essai gratuit, sans carte bancaire. Pour votre agence de [N] personnes, cela ferait [montant] € HT par mois. Je vous propose d'abord 20 minutes de démonstration, pour que vous jugiez si cela vaut ce prix pour vous.
+> Les prix sont publics, hors taxes, par mois et sans engagement. Pour une agence : la formule Agency à 249 € pour 3 utilisateurs, puis 49 € par utilisateur supplémentaire. Pour une personne seule : Solo à 59 € ou Pro à 99 €. Il y a 7 jours d'essai gratuit : la carte est demandée au départ, mais rien n'est débité avant la fin de l'essai, et on peut arrêter avant. Pour votre agence de [N] personnes, cela ferait [montant] € HT par mois. Je vous propose d'abord 20 minutes de démonstration, pour que vous jugiez si cela vaut ce prix pour vous.
 
 Montants pour une agence (formule Agency, HT par mois) :
 
@@ -652,7 +652,7 @@ Si vous commencez le lundi 30 novembre 2026, la semaine 4 tombe la semaine de No
 
 - **Image** : la capture de la carte, recadrée, ou aucune.
 
-> Je cherche [3 à 5] agences indépendantes de la Somme pour essayer ImmoPilot pendant 14 jours, gratuitement et sans carte bancaire.
+> Je cherche [3 à 5] agences indépendantes de la Somme pour essayer ImmoPilot gratuitement pendant 7 jours, sans engagement.
 >
 > Dès le premier jour, vous pourrez reprendre vos annonces depuis l'export SeLoger de votre logiciel ou un fichier Excel, voir vos biens sur la carte au milieu des ventes réelles, préparer un dossier d'estimation pour votre prochain rendez-vous vendeur, et laisser ImmoPilot rapprocher chaque nouveau bien des acquéreurs de toute l'équipe.
 >
@@ -767,8 +767,8 @@ Les jours de publication, comptez 10 minutes de plus : publier vers 8 h, puis r�
 | Fonctions livrées et testées, état des phases, données chargées (Somme), lacunes | `PROGRESS.md` |
 | Cible petites agences, positionnement, rôles, registre des mandats non remplacé | `docs/phase-1-strategie.md` |
 | Prix et quotas | `docs/formules-et-quotas.md`, `packages/domain/src/billing/plans.ts` |
-| Essai de 14 jours, paiement, blocage après l'essai | `docs/abonnements.md` |
-| Essai sans carte bancaire, sans engagement, tarifs HT | `apps/web/src/app/page.tsx`, `apps/web/src/app/_site/story.tsx` |
+| Essai de 7 jours avec carte, paiement, blocage après l'essai | `docs/abonnements.md` |
+| Essai de 7 jours, sans engagement, tarifs HT | `apps/web/src/app/page.tsx`, `apps/web/src/app/_site/story.tsx` |
 | Concurrents, Jinka, réseaux et leurs outils | `docs/research/concurrents.md` |
 | Loi sur le démarchage téléphonique, cadre légal, fournisseurs | `docs/research/etude-fournisseurs-2026-11.md`, `docs/legal/fiche-juridique.md` |
 | Page « Estimez votre bien », IA, prospection, audit et choix LinkedIn | `docs/DECISIONS.md` (D-067, D-069, D-072, D-073) |

@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { billingEnabled } from "@/lib/billing/stripe";
+import { trialCopy } from "@/lib/billing/trial-copy";
 import { Logo } from "@/ui/logo";
+import { LegalLinks } from "../_site/legal-links";
 
 /**
  * Pages de connexion, d'inscription et d'invitation (D-075) : un panneau de présentation sobre
@@ -31,7 +34,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             ))}
           </ul>
         </div>
-        <p className="text-xs text-ink-muted">14 jours d&apos;essai gratuit, sans carte bancaire, sans engagement.</p>
+        <p className="text-xs text-ink-muted">{trialCopy(billingEnabled()).sentence}</p>
       </aside>
       <main className="flex flex-col px-6 py-8 sm:px-10">
         <div className="lg:hidden">
@@ -40,6 +43,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           </Link>
         </div>
         <div className="page-in mx-auto my-auto w-full max-w-sm py-10">{children}</div>
+        <footer className="mx-auto w-full max-w-sm border-t border-line pt-4 text-xs text-ink-muted">
+          <LegalLinks listClassName="flex flex-wrap gap-x-4 gap-y-1.5" />
+        </footer>
       </main>
     </div>
   );

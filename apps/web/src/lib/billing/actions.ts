@@ -1,7 +1,7 @@
 "use server";
 /** Paiement de l'abonnement (Stripe Checkout), gestion (portail Stripe), plafond des crédits IA. Gérant seulement. */
 import { withTenant } from "@immopilot/db";
-import { parseOverageCap } from "@immopilot/domain";
+import { parseOverageCap, TRIAL_DAYS } from "@immopilot/domain";
 import { redirect } from "next/navigation";
 import { requireAgency } from "../agency/context";
 import { audit } from "../audit";
@@ -9,8 +9,6 @@ import { getTenantPool } from "../server/db";
 import { appUrl } from "../server/env";
 import { getStripe, isPaidPlan, priceLookupKey } from "./stripe";
 import { agencyAccess } from "./subscription";
-
-const DAY = 86_400_000;
 
 export async function startCheckoutAction(form: FormData): Promise<void> {
   const ctx = await requireAgency();
@@ -21,17 +19,16 @@ export async function startCheckoutAction(form: FormData): Promise<void> {
   if (!stripe) redirect("/abonnement?erreur=indisponible");
   const price = (await stripe.prices.list({ lookup_keys: [priceLookupKey(plan)], active: true, limit: 1 })).data[0];
   if (!price) redirect("/abonnement?erreur=prix");
-  const { access, subscription } = await agencyAccess(ctx);
-  // Pendant l'essai : la carte est enregistrée maintenant, débitée seulement à la fin de l'essai.
-  const trialEnd = access.allowed && access.reason === "essai" && access.trialEndsAt.getTime() - Date.now() > 2 * DAY
-    ? Math.floor(access.trialEndsAt.getTime() / 1000)
-    : undefined;
+  const { subscription } = await agencyAccess(ctx);
+  // Essai de 7 jours avec carte (D-079) : seulement pour une agence qui n'a jamais été abonnée.
+  // La carte est enregistrée maintenant ; Stripe ne la débite qu'à la fin de l'essai, sauf résiliation.
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     line_items: [{ price: price.id, quantity: 1 }],
     client_reference_id: ctx.org.id,
     ...(subscription?.stripeCustomerId ? { customer: subscription.stripeCustomerId } : { customer_email: ctx.user.email }),
-    subscription_data: { metadata: { org_id: ctx.org.id, plan }, ...(trialEnd ? { trial_end: trialEnd } : {}) },
+    payment_method_collection: "always",
+    subscription_data: { metadata: { org_id: ctx.org.id, plan }, ...(subscription ? {} : { trial_period_days: TRIAL_DAYS }) },
     metadata: { org_id: ctx.org.id, plan },
     locale: "fr",
     allow_promotion_codes: true,

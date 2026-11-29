@@ -15,7 +15,8 @@ test("le gérant exporte les données de l'agence après avoir activé la double
   await page.getByLabel("Adresse e-mail professionnelle").fill(`export-${run}@test.invalid`);
   await page.getByLabel("Mot de passe").fill(password);
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await page.getByLabel("Nom de l'agence").fill(`Agence Export ${run}`);
+  await page.getByLabel("Nom de l'agence", { exact: true }).fill(`Agence Export ${run}`);
+  await page.getByLabel(/J'accepte, au nom de l'agence/).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour Eva" })).toBeVisible();
 

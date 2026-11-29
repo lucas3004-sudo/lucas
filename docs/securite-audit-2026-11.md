@@ -58,7 +58,7 @@
 - Caméra, micro et position sont désactivés.
 
 **Appels à l'extérieur**
-- Le serveur n'appelle que des services publics fixes : adresses, DVF, DPE, risques, Stripe, Anthropic.
+- Le serveur n'appelle que des services publics fixes : adresses, DVF, DPE, risques, Stripe, Anthropic (et Brevo pour les e-mails depuis D-076, adresse fixe elle aussi).
 - Aucune adresse saisie par un utilisateur n'est jamais appelée par le serveur. Il n'y a donc pas de risque de rebond vers des machines internes.
 
 **Secrets**
@@ -86,13 +86,13 @@
 
 ## 4. À faire avant d'accueillir de vraies agences
 
-1. **Service d'e-mail** :
-   - pour vérifier l'adresse à l'inscription ;
-   - pour permettre de **réinitialiser un mot de passe oublié**, ce qui est impossible aujourd'hui ;
-   - pour envoyer les invitations.
+1. **Service d'e-mail** : ⏸️ **prêt, en attente de la clé** (D-076, migration 0032, [guide](emails.md)). Brevo choisi par le fondateur ; tout est éteint tant que la clé n'est pas dans Vercel. Testé contre un faux serveur Brevo local, pas encore avec un envoi réel. Prévu à l'origine :
+   - pour vérifier l'adresse à l'inscription : fait, seulement pour les comptes créés une fois la clé ajoutée (les comptes existants ne sont jamais bloqués) ;
+   - pour permettre de **réinitialiser un mot de passe oublié** : fait (lien de 30 minutes à usage unique, même réponse que le compte existe ou non, limites par adresse IP et par compte) ;
+   - pour envoyer les invitations : fait (le lien à copier reste disponible).
 
-   Il faut un compte externe : **votre accord est nécessaire**.
-2. **Pages légales et contrat de traitement des données** :
+   Reste à faire par le fondateur : créer le compte Brevo, valider l'adresse ou le domaine d'envoi, ajouter la clé dans Vercel (pas à pas dans `docs/emails.md`).
+2. **Pages légales et contrat de traitement des données** : ✅ **brouillons prêts le 2026-11-29, relecture d'avocat à faire** (D-077). Mentions légales, CGU, CGV, politique de confidentialité et contrat de traitement en ligne avec le bandeau « Version provisoire » ; case obligatoire à la création de l'agence, acceptation enregistrée (migration 0031) et visible dans « Paramètres ». Guide pour l'avocat : `docs/legal/a-relire-par-l-avocat.md`. Prévu à l'origine :
    - pour les données des clients des agences, ImmoPilot est **sous-traitant** au sens du RGPD (article 28). Il faut un contrat de traitement des données (DPA) dans les conditions de vente ;
    - il faut aussi des CGU, des CGV et une politique de confidentialité.
 

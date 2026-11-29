@@ -13,7 +13,8 @@ test("une nouvelle agence est en Essai : consommation affichée, invitation refu
   await page.getByLabel("Adresse e-mail professionnelle").fill(`formule-${run}@test.invalid`);
   await page.getByLabel("Mot de passe").fill("motdepasse-de-test-1234");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await page.getByLabel("Nom de l'agence").fill(`Agence Formule ${run}`);
+  await page.getByLabel("Nom de l'agence", { exact: true }).fill(`Agence Formule ${run}`);
+  await page.getByLabel(/J'accepte, au nom de l'agence/).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour Hugo" })).toBeVisible();
 
@@ -62,7 +63,8 @@ test("crédits IA à l'usage : le gérant règle le plafond, montant du mois aff
   await page.getByLabel("Adresse e-mail professionnelle").fill(`credits-${id}@test.invalid`);
   await page.getByLabel("Mot de passe").fill("motdepasse-de-test-1234");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await page.getByLabel("Nom de l'agence").fill(`Agence Credits ${id}`);
+  await page.getByLabel("Nom de l'agence", { exact: true }).fill(`Agence Credits ${id}`);
+  await page.getByLabel(/J'accepte, au nom de l'agence/).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour Inès" })).toBeVisible();
 
