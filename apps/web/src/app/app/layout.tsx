@@ -9,6 +9,7 @@ import { agencyAccess } from "@/lib/billing/subscription";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { runDailyAgents } from "@/lib/agents/run";
+import { agencyTerms } from "@/lib/legal/acceptance";
 import { HelpButton } from "./help-button";
 import { Nav, type NavSection } from "./nav";
 
@@ -36,6 +37,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const session = await getSession();
   const twoFactorOn = Boolean((session?.user as { twoFactorEnabled?: boolean | null } | undefined)?.twoFactorEnabled);
   const remindTwoFactor = (role === "gerant" || role === "manager") && !twoFactorOn;
+  // CGV et contrat de traitement (D-077) : invitation du gérant, sans jamais couper l'accès.
+  const terms = role === "gerant" ? await agencyTerms(ctx) : null;
 
   // Seuls les modules réellement construits apparaissent (aucun lien vers une page vide).
   // Menu simplifié (D-060) : 7 entrées pour le travail de tous les jours, puis outils et agence.
@@ -151,6 +154,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-warning/20 bg-warning-soft px-3.5 py-2.5 text-sm text-warning print:hidden">
             <span>Le dernier paiement a échoué : accès maintenu encore {access.daysLeft} jour(s).</span>
             <Link href="/abonnement" className="font-medium underline">Mettre à jour la carte</Link>
+          </div>
+        ) : null}
+        {terms && terms.status !== "a_jour" ? (
+          <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink print:hidden">
+            <span>
+              {terms.status === "a_accepter"
+                ? "Acceptez, au nom de l'agence, les CGV et le contrat de traitement des données."
+                : "Une nouvelle version des CGV ou du contrat de traitement des données est à accepter."}
+            </span>
+            <Link href="/app/parametres#conditions" className="font-medium underline">Lire et accepter</Link>
           </div>
         ) : null}
         {remindTwoFactor ? (

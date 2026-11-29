@@ -19,6 +19,7 @@ import { getAuth } from "../auth/server";
 import { ROLES } from "../auth/roles";
 import { appUrl } from "../server/env";
 import { getTenantPool } from "../server/db";
+import { recordAcceptance } from "../legal/acceptance";
 import { requireAgency, requireUser, roleInAgency } from "./context";
 import { agencySlug, canChangeRole, canEditAgencyName, canEditSettings, canInvite, canRemoveMember } from "./rules";
 
@@ -58,6 +59,10 @@ export async function createAgencyAction(_prev: ActionState, form: FormData): Pr
   const user = await requireUser();
   const parsed = agencyName.safeParse(form.get("name"));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Nom invalide." };
+  // Case obligatoire (D-077), revérifiée ici : le navigateur peut ne pas l'avoir imposée.
+  if (form.get("acceptTerms") !== "on") {
+    return { error: "Pour créer l'agence, cochez la case d'acceptation des CGV et du contrat de traitement des données." };
+  }
 
   let orgId: string;
   try {
@@ -71,6 +76,14 @@ export async function createAgencyAction(_prev: ActionState, form: FormData): Pr
     return failure(error, "La création de l'agence a échoué.");
   }
   await audit({ orgId, userId: user.id, action: "agence.creee", targetType: "agence", targetId: orgId, details: { name: parsed.data } });
+  // Acceptation au nom de l'agence, par son gérant (le créateur). Si l'écriture échoue, l'agence
+  // existe déjà : le logiciel invitera le gérant à accepter, sans bloquer l'accès.
+  try {
+    const versions = await recordAcceptance({ org: { id: orgId }, user });
+    await audit({ orgId, userId: user.id, action: "agence.conditions_acceptees", details: { cgv: versions.cgv, contrat_traitement: versions.dpa } });
+  } catch (error) {
+    console.error("Acceptation des CGV et du contrat de traitement non enregistrée", error);
+  }
   redirect("/app");
 }
 
