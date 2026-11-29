@@ -198,7 +198,7 @@ Relevés en rédigeant. Les textes ne promettent rien de ce qui suit ; ils le si
 | Photos absentes de l'export complet | Signalé dans les CGV et le contrat de traitement |
 | Export complet impossible pour un gérant sans double authentification une fois l'accès suspendu (la page « Sécurité » est alors inaccessible) | Export envoyé par l'Éditeur sur demande |
 | Utilisateurs supplémentaires de la formule Agency : pas d'achat en ligne | Modalités à préciser |
-| La description de la formule Pro annonce « PDF à votre marque », fonction qui n'existe pas | Non reprise dans les CGV ; à retirer de la grille ou à construire (règle D-014) |
+| La description de la formule Pro annonçait « PDF à votre marque », fonction qui n'existe pas | **Retirée de la grille le 2026-11-29** (demande du fondateur) ; non reprise dans les CGV |
 | Annonce rédigée par l'IA non marquée après approbation | Point 13 |
 | Connexion entre le site et la base sans chiffrement imposé par le code | Listé dans les mesures prévues (annexe 2) |
 | Pas de contrôle automatique régulier des failles des bibliothèques | Listé dans les mesures prévues (annexe 2) |

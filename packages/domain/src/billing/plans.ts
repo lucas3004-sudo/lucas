@@ -53,7 +53,7 @@ export const PLANS: Record<PlanId, Plan> = {
     priceEur: 99,
     extraSeatEur: null,
     quotas: { dossiers: 100, copilot: 500, annonces_ia: 80, contacts: 5000, membres: 1 },
-    description: "Un utilisateur, PDF à votre marque.",
+    description: "Un utilisateur, des quotas plus larges que Solo.",
   },
   agency: {
     id: "agency",

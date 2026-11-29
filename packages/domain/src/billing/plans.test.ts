@@ -32,4 +32,8 @@ describe("formules et quotas (D-014)", () => {
       "Échanges avec l'assistant IA ce mois-ci : non inclus dans la formule Essai (préproduction).",
     );
   });
+
+  it("ne promet aucune fonction qui n'existe pas (« PDF à votre marque » retiré le 2026-11-29)", () => {
+    for (const plan of Object.values(PLANS)) expect(plan.description).not.toMatch(/PDF|à votre marque/i);
+  });
 });

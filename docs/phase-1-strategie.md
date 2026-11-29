@@ -71,7 +71,7 @@ Prix HT par mois. Le coût IA « maximal » suppose que tous les quotas sont ép
 |---|---|---|---|---|---|
 | **Investisseur** | 19 € | — | 10 dossiers, 50 échanges Copilot, Investment Studio illimité | 3,2 $ / 1,3 $ | 17 % / 7 % |
 | **Solo** (1 utilisateur) | **59 €** | 79 € | 40 dossiers, 200 échanges, 30 annonces, 1 000 contacts | 13,9 $ / 5,6 $ | 24 % / 9 % |
-| **Pro** (1 utilisateur) | **99 €** | 149 € | 100 dossiers, 500 échanges, 80 annonces, 5 000 contacts, PDF à votre marque | 34,6 $ / 13,8 $ | 35 % / 14 % |
+| **Pro** (1 utilisateur) | **99 €** | 149 € | 100 dossiers, 500 échanges, 80 annonces, 5 000 contacts (« PDF à votre marque » retiré le 2026-11-29 : fonction non construite) | 34,6 $ / 13,8 $ | 35 % / 14 % |
 | **Agency** (3 utilisateurs, puis 49 € par utilisateur supplémentaire) | **249 €** | 299 € | Quotas partagés : 250 dossiers, 1 200 échanges, 200 annonces, contacts illimités, rôles | 83,5 $ / 33,4 $ | 34 % / 13 % |
 | **Business** (réseaux) | Sur devis | Sur devis | API, SSO, quotas négociés | — | — |
 | **Particulier** | Gratuit (phase 10) | — | Limité | — | — |
