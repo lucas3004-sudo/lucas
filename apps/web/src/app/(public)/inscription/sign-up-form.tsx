@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient, authErrorMessage } from "@/lib/auth/client";
+import { verifyCallbackPath } from "@/lib/auth/paths";
 import { buttonClass } from "@/ui/button";
 import { Field, Input } from "@/ui/form";
 import { Alert } from "@/ui/surface";
@@ -10,6 +11,8 @@ export function SignUpForm({ invitation }: { invitation?: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const next = invitation ? `/invitation/${invitation}` : "/agence/nouvelle";
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -19,20 +22,45 @@ export function SignUpForm({ invitation }: { invitation?: string }) {
       setError("Le mot de passe doit contenir au moins 12 caractères.");
       return;
     }
+    const email = String(data.get("email") ?? "").trim();
     setPending(true);
     setError(null);
-    const { error: signUpError } = await authClient.signUp.email({
+    const { data: result, error: signUpError } = await authClient.signUp.email({
       name: String(data.get("name") ?? "").trim(),
-      email: String(data.get("email") ?? "").trim(),
+      email,
       password,
+      // Utilisée seulement quand l'envoi d'e-mails est configuré : page où ramène le lien de confirmation.
+      callbackURL: verifyCallbackPath(next),
     });
     if (signUpError) {
       setError(authErrorMessage(signUpError));
       setPending(false);
       return;
     }
+    // Envoi d'e-mails configuré (D-076) : pas de session tant que l'adresse n'est pas confirmée.
+    // Même écran si l'adresse avait déjà un compte : son titulaire est prévenu par e-mail.
+    if (!result?.token) {
+      setSentTo(email);
+      setPending(false);
+      return;
+    }
     router.replace(invitation ? `/invitation/${encodeURIComponent(invitation)}` : "/agence/nouvelle");
     router.refresh();
+  }
+
+  if (sentTo) {
+    return (
+      <div className="space-y-4" role="status">
+        <Alert tone="success">
+          Un e-mail vient d&apos;être envoyé à <strong>{sentTo}</strong>. Ouvrez-le et cliquez sur le lien pour confirmer votre
+          adresse : votre compte sera alors activé.
+        </Alert>
+        <p className="text-sm text-ink-muted">
+          Le lien est valable 24 heures. Rien reçu après quelques minutes ? Regardez dans les courriers indésirables, ou
+          connectez-vous pour recevoir un nouveau lien.
+        </p>
+      </div>
+    );
   }
 
   return (
