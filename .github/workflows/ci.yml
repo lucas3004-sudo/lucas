@@ -72,3 +72,8 @@ jobs:
         env:
           E2E_DATABASE_URL_OWNER: postgres://app_owner:ci_owner@localhost:5432/immopilot_test
         run: pnpm exec playwright test -c playwright.ia.config.ts --trace off
+      - name: Tests de bout en bout des e-mails (faux serveur Brevo, aucun envoi réel)
+        working-directory: apps/web
+        env:
+          E2E_DATABASE_URL_OWNER: postgres://app_owner:ci_owner@localhost:5432/immopilot_test
+        run: pnpm exec playwright test -c playwright.emails.config.ts --trace off
