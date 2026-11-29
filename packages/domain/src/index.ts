@@ -26,3 +26,4 @@ export * from "./listing/portals";
 export * from "./listing/poliris-export";
 export * from "./recap/summary";
 export * from "./ai/cost";
+export * from "./legal/documents";

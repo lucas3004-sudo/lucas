@@ -27,7 +27,8 @@ test("un négociateur suit un bien repéré, de l'annonce du particulier jusqu'a
   await page.getByLabel("Adresse e-mail professionnelle").fill(`prospection-${run}@test.invalid`);
   await page.getByLabel("Mot de passe").fill("motdepasse-de-test-1234");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await page.getByLabel("Nom de l'agence").fill(`Agence Prospection ${run}`);
+  await page.getByLabel("Nom de l'agence", { exact: true }).fill(`Agence Prospection ${run}`);
+  await page.getByLabel(/J'accepte, au nom de l'agence/).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour Paul" })).toBeVisible();
 

@@ -3,13 +3,14 @@
  * (paiement Stripe), gestion (factures, carte, résiliation). Accessible même quand l'accès au
  * logiciel est bloqué, pour pouvoir payer.
  */
-import { ACCESS_MESSAGES, METRIC_LABELS, monthlyPrice, PLANS, TRIAL_DAYS } from "@immopilot/domain";
+import { ACCESS_MESSAGES, LEGAL_DOCUMENTS, METRIC_LABELS, monthlyPrice, PLANS, TRIAL_DAYS } from "@immopilot/domain";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireAgency } from "@/lib/agency/context";
+import { getSession, requireAgency } from "@/lib/agency/context";
 import { openPortalAction, startCheckoutAction } from "@/lib/billing/actions";
 import { getStripe, PAID_PLANS } from "@/lib/billing/stripe";
 import { agencyAccess } from "@/lib/billing/subscription";
+import { EXPORT_DATASETS } from "@/lib/export/agency";
 import { fmt } from "@/lib/format";
 import { buttonClass } from "@/ui/button";
 import { SubmitButton } from "@/ui/client";
@@ -35,6 +36,8 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
   // Une agence qui n'a jamais été abonnée démarre par l'essai gratuit (D-079).
   const firstTime = !subscription;
   const onTrial = subscription?.status === "essai";
+  // Réversibilité (CGV, D-077) : sans formule, le gérant peut toujours exporter les données de l'agence.
+  const twoFactorOn = Boolean(((await getSession())?.user as { twoFactorEnabled?: boolean | null } | undefined)?.twoFactorEnabled);
 
   return (
     <div className="min-h-dvh">
@@ -48,6 +51,33 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
           {sp.statut === "merci" ? <Alert tone="success">Merci ! Votre abonnement est en cours d&apos;activation : cela prend quelques secondes.</Alert> : null}
           {sp.erreur && ERRORS[sp.erreur] ? <Alert tone="danger">{ERRORS[sp.erreur]}</Alert> : null}
           {!access.allowed ? <Alert tone={access.reason === "carte_requise" ? "brand" : "warning"}>{ACCESS_MESSAGES[access.reason]}</Alert> : null}
+          {!access.allowed && access.reason !== "carte_requise" && isManager ? (
+            <Card>
+              <CardBody className="space-y-3 text-sm">
+                <h2 className="text-[15px] font-semibold text-ink">Récupérer les données de l&apos;agence</h2>
+                <p className="text-ink-muted">
+                  L&apos;accès au logiciel est suspendu, mais les données de l&apos;agence sont conservées. Vous pouvez les exporter, un fichier CSV par type,
+                  lisible par Excel.
+                </p>
+                {twoFactorOn ? (
+                  <ul className="flex flex-wrap gap-2">
+                    {Object.entries(EXPORT_DATASETS).map(([key, name]) => (
+                      <li key={key}>
+                        <a href={`/api/v1/export/${key}`} download className={buttonClass("secondary", "sm")}>
+                          {name} (.csv)
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-ink">
+                    Par sécurité, l&apos;export demande la double authentification, qui n&apos;est pas activée sur votre compte. Écrivez-nous à l&apos;adresse des{" "}
+                    <Link href={LEGAL_DOCUMENTS.mentions.path} className="font-medium underline">mentions légales</Link> pour recevoir l&apos;export.
+                  </p>
+                )}
+              </CardBody>
+            </Card>
+          ) : null}
           {access.allowed && access.reason === "essai" && access.cardOnFile ? (
             <Alert tone="brand">
               Essai gratuit : {access.daysLeft} jour(s) restant(s), jusqu&apos;au {dateFmt.format(access.trialEndsAt)}.
@@ -137,6 +167,11 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
         </div>
         <p className="mt-6 text-xs text-ink-muted">
           Paiement sécurisé par Stripe : ImmoPilot ne voit ni ne conserve vos numéros de carte. Vos données restent conservées même si l&apos;abonnement s&apos;arrête.
+        </p>
+        <p className="mt-2 text-xs text-ink-muted">
+          L&apos;abonnement est soumis aux{" "}
+          <Link href={LEGAL_DOCUMENTS.cgv.path} className="font-medium underline">CGV</Link> et au{" "}
+          <Link href={LEGAL_DOCUMENTS.dpa.path} className="font-medium underline">contrat de traitement des données</Link>, acceptés au nom de l&apos;agence.
         </p>
       </main>
     </div>

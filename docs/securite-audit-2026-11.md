@@ -92,7 +92,7 @@
    - pour envoyer les invitations : fait (le lien à copier reste disponible).
 
    Reste à faire par le fondateur : créer le compte Brevo, valider l'adresse ou le domaine d'envoi, ajouter la clé dans Vercel (pas à pas dans `docs/emails.md`).
-2. **Pages légales et contrat de traitement des données** :
+2. **Pages légales et contrat de traitement des données** : ✅ **brouillons prêts le 2026-11-29, relecture d'avocat à faire** (D-077). Mentions légales, CGU, CGV, politique de confidentialité et contrat de traitement en ligne avec le bandeau « Version provisoire » ; case obligatoire à la création de l'agence, acceptation enregistrée (migration 0031) et visible dans « Paramètres ». Guide pour l'avocat : `docs/legal/a-relire-par-l-avocat.md`. Prévu à l'origine :
    - pour les données des clients des agences, ImmoPilot est **sous-traitant** au sens du RGPD (article 28). Il faut un contrat de traitement des données (DPA) dans les conditions de vente ;
    - il faut aussi des CGU, des CGV et une politique de confidentialité.
 

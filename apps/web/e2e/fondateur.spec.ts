@@ -27,7 +27,8 @@ async function signUpWithAgency(page: Page, name: string, email: string, agency:
   await page.getByLabel("Adresse e-mail professionnelle").fill(email);
   await page.getByLabel("Mot de passe").fill(password);
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await page.getByLabel("Nom de l'agence").fill(agency);
+  await page.getByLabel("Nom de l'agence", { exact: true }).fill(agency);
+  await page.getByLabel(/J'accepte, au nom de l'agence/).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByText(/activez la double authentification/)).toBeVisible();
 }

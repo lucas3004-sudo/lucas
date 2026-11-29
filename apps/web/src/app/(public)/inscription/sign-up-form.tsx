@@ -1,4 +1,6 @@
 "use client";
+import { LEGAL_DOCUMENTS } from "@immopilot/domain";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient, authErrorMessage } from "@/lib/auth/client";
@@ -75,6 +77,17 @@ export function SignUpForm({ invitation }: { invitation?: string }) {
       <Field label="Mot de passe" htmlFor="password" hint="12 caractères au minimum.">
         <Input id="password" name="password" type="password" autoComplete="new-password" required minLength={12} />
       </Field>
+      <p className="text-xs leading-relaxed text-ink-muted">
+        En créant un compte, vous acceptez les{" "}
+        <Link href={LEGAL_DOCUMENTS.cgu.path} target="_blank" rel="noopener" className="font-medium text-brand-text underline underline-offset-2 hover:no-underline">
+          CGU
+        </Link>{" "}
+        et la{" "}
+        <Link href={LEGAL_DOCUMENTS.confidentialite.path} target="_blank" rel="noopener" className="font-medium text-brand-text underline underline-offset-2 hover:no-underline">
+          politique de confidentialité
+        </Link>
+        . Les liens s&apos;ouvrent dans un nouvel onglet.
+      </p>
       <button type="submit" disabled={pending} className={buttonClass("primary", "md", "w-full")}>
         {pending ? "Création du compte…" : "Créer mon compte"}
       </button>
