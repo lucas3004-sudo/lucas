@@ -46,6 +46,7 @@ test("le gérant crée son agence, prend une formule avec IA et invite un négoc
   await page.goto("/inscription");
   await signUp(page, gerant);
   await page.getByLabel("Nom de l'agence").fill(agency);
+  await page.getByLabel(/J'accepte, au nom de l'agence/).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour Iris" })).toBeVisible();
   // Formule attribuée par l'exploitant (comme après un paiement) : l'Essai n'inclut pas l'IA.

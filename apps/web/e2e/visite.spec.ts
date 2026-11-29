@@ -18,6 +18,7 @@ test("un négociateur rédige le compte rendu d'une visite passée et obtient le
   await page.getByLabel("Mot de passe").fill("motdepasse-de-test-1234");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await page.getByLabel("Nom de l'agence").fill(`Agence Visite ${run}`);
+  await page.getByLabel(/J'accepte, au nom de l'agence/).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour Vera" })).toBeVisible();
 

@@ -26,6 +26,7 @@ test.describe.serial("agence et équipe", () => {
     await signUp(page, gerant);
     await expect(page.getByRole("heading", { name: "Créer l'espace de votre agence" })).toBeVisible();
     await page.getByLabel("Nom de l'agence").fill(agency);
+    await page.getByLabel(/J'accepte, au nom de l'agence/).check();
     await page.getByRole("button", { name: "Créer l'agence" }).click();
     await expect(page.getByRole("heading", { name: "Bonjour Claire" })).toBeVisible();
     await expect(page.getByText(agency).first()).toBeVisible();

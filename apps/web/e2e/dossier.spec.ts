@@ -20,6 +20,7 @@ test("un négociateur crée un dossier de bien sourcé depuis une adresse", asyn
   await page.getByLabel("Mot de passe").fill(password);
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await page.getByLabel("Nom de l'agence").fill(`Agence Dossier ${run}`);
+  await page.getByLabel(/J'accepte, au nom de l'agence/).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour Nina" })).toBeVisible();
 
