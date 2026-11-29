@@ -3,7 +3,7 @@
  * (paiement Stripe), gestion (factures, carte, résiliation). Accessible même quand l'accès au
  * logiciel est bloqué, pour pouvoir payer.
  */
-import { ACCESS_MESSAGES, METRIC_LABELS, monthlyPrice, PLANS } from "@immopilot/domain";
+import { ACCESS_MESSAGES, METRIC_LABELS, monthlyPrice, PLANS, TRIAL_DAYS } from "@immopilot/domain";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAgency } from "@/lib/agency/context";
@@ -32,6 +32,9 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
   const { access, subscription } = await agencyAccess(ctx);
   const paymentReady = Boolean(getStripe());
   const isManager = ctx.role === "gerant";
+  // Une agence qui n'a jamais été abonnée démarre par l'essai gratuit (D-079).
+  const firstTime = !subscription;
+  const onTrial = subscription?.status === "essai";
 
   return (
     <div className="min-h-dvh">
@@ -44,8 +47,14 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
         <div className="mt-4 space-y-3">
           {sp.statut === "merci" ? <Alert tone="success">Merci ! Votre abonnement est en cours d&apos;activation : cela prend quelques secondes.</Alert> : null}
           {sp.erreur && ERRORS[sp.erreur] ? <Alert tone="danger">{ERRORS[sp.erreur]}</Alert> : null}
-          {!access.allowed ? <Alert tone="warning">{ACCESS_MESSAGES[access.reason]}</Alert> : null}
-          {access.allowed && access.reason === "essai" ? (
+          {!access.allowed ? <Alert tone={access.reason === "carte_requise" ? "brand" : "warning"}>{ACCESS_MESSAGES[access.reason]}</Alert> : null}
+          {access.allowed && access.reason === "essai" && access.cardOnFile ? (
+            <Alert tone="brand">
+              Essai gratuit : {access.daysLeft} jour(s) restant(s), jusqu&apos;au {dateFmt.format(access.trialEndsAt)}.
+              Votre abonnement démarrera ensuite automatiquement. Vous pouvez résilier avant cette date sans rien payer.
+            </Alert>
+          ) : null}
+          {access.allowed && access.reason === "essai" && !access.cardOnFile ? (
             <Alert tone="brand">
               Essai gratuit : {access.daysLeft} jour(s) restant(s), jusqu&apos;au {dateFmt.format(access.trialEndsAt)}.
               Choisissez une formule maintenant : votre carte ne sera débitée qu&apos;à la fin de l&apos;essai.
@@ -59,8 +68,12 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
               <CardBody className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-sm text-ink-muted">Formule actuelle</p>
-                  <p className="text-lg font-semibold text-ink">{PLANS[subscription.plan].name}</p>
-                  {subscription.currentPeriodEnd ? <p className="text-sm text-ink-muted">Prochaine échéance : {dateFmt.format(subscription.currentPeriodEnd)}</p> : null}
+                  <p className="text-lg font-semibold text-ink">{PLANS[subscription.plan].name}{onTrial ? " · essai gratuit" : ""}</p>
+                  {subscription.currentPeriodEnd ? (
+                    <p className="text-sm text-ink-muted">
+                      {onTrial ? "Premier paiement le " : "Prochaine échéance : "}{dateFmt.format(subscription.currentPeriodEnd)}
+                    </p>
+                  ) : null}
                 </div>
                 {isManager && subscription.stripeCustomerId && paymentReady ? (
                   <form action={openPortalAction}>
@@ -74,8 +87,15 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
           {!isManager ? <Alert tone="brand">Seul le gérant de l&apos;agence peut choisir la formule.</Alert> : null}
         </div>
 
-        <h2 className="mt-12 font-display text-2xl font-semibold tracking-[-0.01em] text-ink sm:text-[28px]">Les formules</h2>
-        <p className="mt-1 text-sm text-ink-muted">Prix hors taxes, par mois, sans engagement. Résiliable à tout moment. Au-delà des échanges IA inclus : 2 € les 100, avec un plafond que vous choisissez.</p>
+        <h2 className="mt-12 font-display text-2xl font-semibold tracking-[-0.01em] text-ink sm:text-[28px]">
+          {firstTime && paymentReady ? `Choisissez votre formule : ${TRIAL_DAYS} jours offerts` : "Les formules"}
+        </h2>
+        <p className="mt-1 text-sm text-ink-muted">
+          {firstTime && paymentReady
+            ? `Vous enregistrez votre carte maintenant ; elle n'est débitée qu'au bout de ${TRIAL_DAYS} jours, sauf si vous résiliez avant. `
+            : ""}
+          Prix hors taxes, par mois, sans engagement. Résiliable à tout moment. Au-delà des échanges IA inclus : 2 € les 100, avec un plafond que vous choisissez.
+        </p>
         <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {PAID_PLANS.map((id) => {
             const plan = PLANS[id];
@@ -106,7 +126,7 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
                     <form action={startCheckoutAction}>
                       <input type="hidden" name="plan" value={id} />
                       <SubmitButton className="w-full" disabled={!paymentReady || !isManager} pendingLabel="Ouverture du paiement…">
-                        Choisir {plan.name}
+                        {firstTime && paymentReady ? `Essayer ${plan.name} ${TRIAL_DAYS} jours` : `Choisir ${plan.name}`}
                       </SubmitButton>
                     </form>
                   )}

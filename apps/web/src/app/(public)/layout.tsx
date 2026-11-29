@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { billingEnabled } from "@/lib/billing/stripe";
+import { trialCopy } from "@/lib/billing/trial-copy";
 import { Logo } from "@/ui/logo";
 
 /**
@@ -31,7 +33,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             ))}
           </ul>
         </div>
-        <p className="text-xs text-ink-muted">14 jours d&apos;essai gratuit, sans carte bancaire, sans engagement.</p>
+        <p className="text-xs text-ink-muted">{trialCopy(billingEnabled()).sentence}</p>
       </aside>
       <main className="flex flex-col px-6 py-8 sm:px-10">
         <div className="lg:hidden">

@@ -1,6 +1,6 @@
 # Progression — ImmoPilot AI
 
-Dernière mise à jour : 2026-11-23
+Dernière mise à jour : 2026-11-29
 
 Règle : une fonctionnalité n'est marquée terminée que si elle est testée et que ses critères
 d'acceptation sont vérifiés.
@@ -17,7 +17,7 @@ d'acceptation sont vérifiés.
 | 5. Socle agents | 🟡 **Socle sans IA livré et testé (2026-11-21)** : fiches versionnées, passerelle d'outils, missions, approbations, Agent Center, 5 agents déterministes. Reste : modes IA, Copilot, worker (clé Anthropic nécessaire) | [Socle des agents](docs/phase-5-socle-agents.md) |
 | 6. Outils professionnels (fin du MVP) | 🟡 **CRM et matching livrés et testés (2026-11-20)**, avancés avant la phase 5 (choix du fondateur, D-034). **Investment Studio**, **tableau de bord du gérant**, **agenda (.ics)**, **export RGPD** et **import CSV**, **alertes de correspondance**, **suivi des affaires** et **fiche annonce** (mentions obligatoires, sans IA) et **photos des biens** livrés et testés. Phase 6 terminée côté outils, hors IA | [CRM et matching](docs/crm-et-matching.md), [Investment Studio](docs/investment-studio.md), [Pilotage](docs/pilotage-gerant.md), [Affaires](docs/affaires.md), [Annonce](docs/annonce.md), [captures 09 à 15](docs/captures/) |
 | 7. Organisation entreprise (CEO, Council, Devil's Advocate) | À faire | — |
-| 8. Monétisation | En cours : formules et quotas (2026-11-21) ; essai de 14 jours et paiement Stripe prêts (2026-11-23), en attente de la clé de test | [Formules et quotas](docs/formules-et-quotas.md) |
+| 8. Monétisation | En cours : formules et quotas (2026-11-21) ; paiement Stripe prêt (2026-11-23) ; **essai de 7 jours avec carte bancaire** (2026-11-29, D-079), en attente de la clé de test | [Formules et quotas](docs/formules-et-quotas.md) |
 | 9. Qualité et sécurité (audit formel) | En cours : audit automatique d'accessibilité WCAG 2.1 AA en CI (2026-11-21) ; CSP stricte, contrôle de version de la base ; **audit de sécurité complet le 2026-11-28** (aucune faille grave ouverte ; 4 chantiers avant les vraies agences : e-mails, pages légales et contrat RGPD, durées de conservation, rôle séparé pour Stripe) | [Accessibilité](docs/accessibilite.md) |
 | 10. Espace particuliers | À faire | — |
 | 11. Production | À faire | — |
@@ -134,6 +134,7 @@ Le travail qui ne dépendait de personne est fait (point du 2026-11-21). Ce qui 
 Décidé le 2026-11-20 : prix d'entrée (D-014), cible « petites agences » (D-015), lancement de la phase 2. Le 2026-11-20 : autorisation permanente de fusionner et d'appliquer les migrations testées (CLAUDE.md).
 
 ## Journal
+- **2026-11-29, essai de 7 jours avec carte (D-079)** : quand le paiement est activé, l'essai démarre en choisissant une formule et en enregistrant une carte chez Stripe (7 jours sans débit, résiliable avant, pas de second essai) ; sans paiement activé (préproduction), 7 jours sans carte. Textes de l'accueil, de l'inscription et de l'abonnement alignés sur ce que fait le logiciel ; tableau du fondateur : agences inscrites sans carte. Migration 0033 (statut « essai »). Tests : domaine 160, site 89, base 76, bout en bout de l'abonnement.
 - **2026-11-28, style sobre « étude » (D-075)** : audit des clichés « IA » ([rapport](docs/design/audit-design-2026-11.md)) puis refonte du style : papier ivoire, encre, accent brique, filets fins, titres en Source Serif 4, plus de lueur, de verre dépoli ni de scène animée. Page d'accueil réécrite avec de vraies captures du logiciel actuel et une section sur l'origine des chiffres ; textes vérifiés (l'export ne contient pas les photos, « bientôt » seulement si l'IA est éteinte). Logiciel : barre latérale claire, bouton d'aide qui ne cache plus de commande, boutons qui ne débordent plus. Aucune fonction retirée ; accessibilité WCAG 2.1 AA verte en clair et en sombre. Captures avant/après : `docs/captures/design-2026-11/`.
 - **2026-11-29, plan de mise en production** : étapes, rôles du fondateur et de Claude, variables de production ; vérifié : l'offre gratuite de Vercel est réservée à l'usage non commercial et le projet Supabase gratuit se met en pause sans activité, donc passage en Pro des deux avant la première agence payante ([plan](docs/mise-en-production.md)).
 - **2026-11-28, fusion** : durées de conservation fusionnées ([PR n° 38](https://github.com/lucas3004-sudo/lucas/pull/38)) ; migration 0030 appliquée en préproduction (30 migrations, 113 règles d'accès, mêmes fonctions, droits et colonnes qu'en local, contrôleur Supabase : 0 alerte).

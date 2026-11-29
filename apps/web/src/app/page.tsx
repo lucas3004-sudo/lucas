@@ -9,7 +9,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getSession } from "@/lib/agency/context";
 import { aiConfig } from "@/lib/ai/config";
-import { PAID_PLANS } from "@/lib/billing/stripe";
+import { billingEnabled, PAID_PLANS } from "@/lib/billing/stripe";
+import { trialCopy } from "@/lib/billing/trial-copy";
 import { fmt } from "@/lib/format";
 import { buttonClass } from "@/ui/button";
 import { cn } from "@/ui/cn";
@@ -20,7 +21,7 @@ import "./_site/site.css";
 export const metadata: Metadata = {
   title: { absolute: "ImmoPilot, logiciel de gestion pour agences immobilières" },
   description:
-    "Biens et mandats, acquéreurs, prospection, carte des ventes réelles (DVF) et analyse du prix de chaque bien. Essai gratuit de 14 jours, sans carte bancaire.",
+    "Biens et mandats, acquéreurs, prospection, carte des ventes réelles (DVF) et analyse du prix de chaque bien. Essai gratuit de 7 jours, sans engagement.",
 };
 
 const container = "mx-auto w-full max-w-6xl px-5 sm:px-8";
@@ -122,12 +123,13 @@ export default async function Home() {
   const loggedIn = Boolean(session);
   const aiOn = aiConfig().enabled;
   // Prix d'entrée pour une agence : la formule Investisseur (particuliers) n'en fait pas partie.
+  const trial = trialCopy(billingEnabled());
   const fromPrice = Math.min(...PAID_PLANS.filter((id) => id !== "investisseur").map((id) => monthlyPrice(PLANS[id]) ?? Infinity));
 
   const faq = [
     {
       q: "Comment fonctionne l'essai gratuit ?",
-      a: "Vous créez votre compte et l'espace de votre agence, puis vous utilisez ImmoPilot pendant 14 jours, sans carte bancaire. Pour continuer ensuite, vous choisissez une formule ; sans formule, l'accès au logiciel est suspendu mais vos données restent conservées.",
+      a: trial.faq,
     },
     {
       q: "D'où viennent les prix et les ventes affichés ?",
@@ -217,7 +219,7 @@ export default async function Home() {
             </div>
             <dl className="divide-y divide-line border-y border-line text-sm lg:col-span-5">
               {[
-                ["Essai", "14 jours gratuits, sans carte bancaire"],
+                ["Essai", trial.line],
                 ["Prix", `À partir de ${fmt.euros(fromPrice)} HT par mois pour une agence, sans engagement`],
                 ["Données", "Ventes DVF, diagnostics de l'ADEME, Géorisques, loyers de l'ANIL"],
                 ["Accès", "Dans le navigateur, sur ordinateur et sur téléphone"],
@@ -326,7 +328,7 @@ export default async function Home() {
                 Tarifs
               </h2>
               <p className="mt-5 text-[15.5px] leading-relaxed text-ink-muted">
-                Prix hors taxes, par mois, sans engagement. 14 jours d&apos;essai gratuit, sans carte bancaire.
+                Prix hors taxes, par mois, sans engagement. {trial.sentence}
               </p>
             </div>
             <div className="mt-12 grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line md:grid-cols-2 lg:grid-cols-4">
@@ -401,7 +403,7 @@ export default async function Home() {
               <h2 id="titre-fin" className="font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.012em] text-ink sm:text-[34px]">
                 Essayez ImmoPilot avec les biens de votre agence
               </h2>
-              <p className="mt-3 text-[15.5px] text-ink-muted">14 jours gratuits, sans carte bancaire. Il suffit d&apos;une adresse e-mail et du nom de votre agence.</p>
+              <p className="mt-3 text-[15.5px] text-ink-muted">{trial.sentence} Il suffit d&apos;une adresse e-mail et du nom de votre agence pour commencer.</p>
             </div>
             <Link href={loggedIn ? "/app" : "/inscription"} className={buttonClass("primary", "md", "h-11 px-5 text-[15px]")}>
               {loggedIn ? "Ouvrir ImmoPilot" : "Créer l'espace de mon agence"}

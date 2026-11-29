@@ -39,8 +39,27 @@ const raw = (agencies: RawAgency[], over: Partial<RawPlatformStats> = {}): RawPl
 });
 
 describe("résumé de la plateforme", () => {
-  it("essais : en cours pendant 14 jours après la création, puis terminés sans abonnement", () => {
-    const s = summarize(raw([agency({ name: "Récente", created_at: daysAgo(3) }), agency({ name: "Ancienne", created_at: daysAgo(20) })]), NOW);
+  it("paiement activé (D-079) : essai avec carte compté, inscrites sans carte à part, sans revenu pendant l'essai", () => {
+    const s = summarize(
+      raw([
+        agency({ name: "Sans carte", created_at: daysAgo(1) }),
+        agency({ name: "En essai", created_at: daysAgo(2), sub_status: "essai", sub_plan: "pro", plan: "pro", period_end: daysAgo(-5) }),
+      ]),
+      NOW,
+      { cardRequired: true },
+    );
+    expect(s.noCard).toBe(1);
+    expect(s.trials).toBe(1);
+    expect(s.paying).toBe(0);
+    expect(s.mrrEur).toBe(0);
+    expect(s.agencies.map((a) => [a.name, a.state, a.planLabel])).toEqual([
+      ["Sans carte", "carte_requise", "Aucune"],
+      ["En essai", "essai", "Pro (en essai)"],
+    ]);
+  });
+
+  it("essais : en cours pendant 7 jours après la création, puis terminés sans abonnement", () => {
+    const s = summarize(raw([agency({ name: "Récente", created_at: daysAgo(3) }), agency({ name: "Ancienne", created_at: daysAgo(8) })]), NOW);
     expect(s.trials).toBe(1);
     expect(s.trialsEnded).toBe(1);
     expect(s.agencies.map((a) => [a.name, a.state, a.planLabel])).toEqual([

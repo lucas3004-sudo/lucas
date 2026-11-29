@@ -24,9 +24,17 @@ export function isPaidPlan(v: string): v is PaidPlan {
 
 const PLAN_KEY = /^immopilot_(investisseur|solo|pro|agency)_mensuel$/;
 
+/** Paiement en ligne activé : l'essai demande alors une carte bancaire (D-079). */
+export function billingEnabled(): boolean {
+  return Boolean(process.env.STRIPE_SECRET_KEY);
+}
+
+type AppStatus = "essai" | "actif" | "en_retard" | "annule";
+
 /** Statut Stripe → statut ImmoPilot (null : rien à enregistrer, ex. paiement initial incomplet). */
-export function mapStatus(status: Stripe.Subscription.Status): "actif" | "en_retard" | "annule" | null {
-  if (status === "active" || status === "trialing") return "actif";
+export function mapStatus(status: Stripe.Subscription.Status): AppStatus | null {
+  if (status === "trialing") return "essai";
+  if (status === "active") return "actif";
   if (status === "past_due" || status === "unpaid") return "en_retard";
   if (status === "canceled" || status === "incomplete_expired") return "annule";
   return null;
@@ -34,7 +42,7 @@ export function mapStatus(status: Stripe.Subscription.Status): "actif" | "en_ret
 
 /** Données à enregistrer pour un abonnement Stripe (la formule vient de la clé du prix). */
 export function subscriptionRecord(sub: Stripe.Subscription): {
-  orgId: string; status: "actif" | "en_retard" | "annule"; plan: PaidPlan; customer: string; subscription: string; periodEnd: Date | null;
+  orgId: string; status: AppStatus; plan: PaidPlan; customer: string; subscription: string; periodEnd: Date | null;
 } | null {
   const orgId = sub.metadata?.org_id;
   const status = mapStatus(sub.status);
@@ -43,7 +51,9 @@ export function subscriptionRecord(sub: Stripe.Subscription): {
   const plan = PLAN_KEY.exec(item?.price.lookup_key ?? "")?.[1];
   if (!orgId || !status || !plan || !isPaidPlan(plan)) return null;
   const customer = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
-  return { orgId, status, plan, customer, subscription: sub.id, periodEnd: item?.current_period_end ? new Date(item.current_period_end * 1000) : null };
+  // Pendant l'essai (D-079), l'échéance enregistrée est la fin de l'essai : le premier débit.
+  const end = status === "essai" && sub.trial_end ? sub.trial_end : item?.current_period_end;
+  return { orgId, status, plan, customer, subscription: sub.id, periodEnd: end ? new Date(end * 1000) : null };
 }
 
 /**

@@ -810,6 +810,18 @@ describe("abonnements (migration 0020)", () => {
     await expect(withTenant(pool, { orgId: A, userId: users.gerantA }, apply("00000000-0000-4000-8000-000000000000", "actif", "pro", null)))
       .rejects.toMatchObject({ code: "23503" });
   });
+
+  it("essai de 7 jours avec carte (migration 0033) : statut « essai » accepté, quotas de la formule ; statut inconnu refusé", async () => {
+    await withTenant(pool, { orgId: A, userId: users.gerantA }, apply(A, "essai", "solo", "sub_TestA1"));
+    await withTenant(pool, { orgId: A, userId: users.gerantA }, async (_db, c) => {
+      expect((await c.query("SELECT status, plan FROM app.agency_subscriptions")).rows).toEqual([{ status: "essai", plan: "solo" }]);
+      expect((await c.query("SELECT plan FROM app.agency_plans")).rows).toEqual([{ plan: "solo" }]);
+    });
+    await expect(withTenant(pool, { orgId: A, userId: users.gerantA }, apply(A, "gratuit", "solo", "sub_TestA1")))
+      .rejects.toMatchObject({ code: "23514" });
+    // Retour à l'état laissé par le test précédent (abonnement résilié, quotas par défaut).
+    await withTenant(pool, { orgId: A, userId: users.gerantA }, apply(A, "annule", "solo", "sub_TestA1"));
+  });
 });
 
 describe("crédits IA à l'usage (migration 0024)", () => {

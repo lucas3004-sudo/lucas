@@ -6,6 +6,7 @@ import { accessFor, type Access, type SubscriptionState } from "@immopilot/domai
 import { cache } from "react";
 import type { AgencyContext } from "../agency/context";
 import { getTenantPool } from "../server/db";
+import { billingEnabled } from "./stripe";
 
 export interface AgencySubscription extends SubscriptionState {
   plan: "investisseur" | "solo" | "pro" | "agency";
@@ -26,5 +27,5 @@ export const agencySubscription = cache(async (ctx: AgencyContext): Promise<Agen
 
 export async function agencyAccess(ctx: AgencyContext): Promise<{ access: Access; subscription: AgencySubscription | null }> {
   const subscription = await agencySubscription(ctx);
-  return { access: accessFor(ctx.org.createdAt, subscription), subscription };
+  return { access: accessFor(ctx.org.createdAt, subscription, new Date(), { cardRequired: billingEnabled() }), subscription };
 }

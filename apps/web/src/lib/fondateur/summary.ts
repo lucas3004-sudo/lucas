@@ -66,6 +66,7 @@ export const AGENCY_STATE_LABELS: Record<AgencyState, string> = {
   essai: "Essai en cours",
   abonnement: "Abonnement payé",
   paiement_en_retard: "Paiement en retard",
+  carte_requise: "Inscrite, carte pas encore enregistrée",
   essai_termine: "Essai terminé, sans abonnement",
   abonnement_termine: "Abonnement terminé",
   paiement_echoue: "Paiement échoué",
@@ -97,6 +98,8 @@ export interface PlatformSummary {
   signupsInPeriod: number;
   trials: number;
   trialsEnded: number;
+  /** Agences inscrites qui n'ont pas encore enregistré de carte pour démarrer l'essai (D-079). */
+  noCard: number;
   paying: number;
   pastDue: number;
   /** Revenu mensuel estimé (HT) des abonnements payés et à jour. */
@@ -113,7 +116,7 @@ export interface PlatformSummary {
 
 const PAID_PLANS: PaidPlan[] = ["investisseur", "solo", "pro", "agency"];
 
-export function summarize(raw: RawPlatformStats, now = new Date()): PlatformSummary {
+export function summarize(raw: RawPlatformStats, now = new Date(), opts: { cardRequired?: boolean } = {}): PlatformSummary {
   const agencies: AgencyRow[] = raw.agencies.map((a) => {
     const sub = a.sub_status
       ? {
@@ -122,11 +125,13 @@ export function summarize(raw: RawPlatformStats, now = new Date()): PlatformSumm
           pastDueSince: a.past_due_since ? new Date(a.past_due_since) : null,
         }
       : null;
-    const access = accessFor(new Date(a.created_at), sub, now);
+    const access = accessFor(new Date(a.created_at), sub, now, opts);
     const billed = (access.reason === "abonnement" || access.reason === "paiement_en_retard") && a.sub_plan;
     const monthlyEur = billed && a.sub_plan ? monthlyPrice(PLANS[a.sub_plan], a.extra_seats) : null;
     const planLabel = billed && a.sub_plan
       ? PLANS[a.sub_plan].name
+      : access.reason === "essai" && a.sub_status === "essai" && a.sub_plan
+        ? `${PLANS[a.sub_plan].name} (en essai)`
       : a.plan && a.plan !== "essai"
         ? `${PLANS[a.plan].name} (attribuée, sans paiement)`
         : "Aucune";
@@ -154,6 +159,7 @@ export function summarize(raw: RawPlatformStats, now = new Date()): PlatformSumm
     signupsInPeriod: raw.series.reduce((s, d) => s + d.signups, 0),
     trials: count("essai"),
     trialsEnded: count("essai_termine"),
+    noCard: count("carte_requise"),
     paying: count("abonnement"),
     pastDue: count("paiement_en_retard"),
     mrrEur: sum("abonnement"),

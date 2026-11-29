@@ -28,7 +28,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
   const ctx = await requireAgency();
   const { user, org, role } = ctx;
-  // Après l'essai de 14 jours, il faut un abonnement payé (D-057). Les données restent conservées.
+  // Essai de 7 jours, avec carte enregistrée quand le paiement en ligne est activé (D-079) ;
+  // ensuite, il faut un abonnement payé (D-057). Les données restent conservées.
   const { access } = await agencyAccess(ctx);
   if (!access.allowed) redirect("/abonnement");
   // Passage automatique des agents (D-064) : une fois par jour, après l'envoi de la page.
@@ -143,8 +144,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 focus:outline-none sm:px-8 sm:pt-10">
         {access.reason === "essai" && role === "gerant" ? (
           <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-brand/15 bg-brand-soft px-3.5 py-2.5 text-sm text-brand-text print:hidden">
-            <span>Essai gratuit : {access.daysLeft} jour(s) restant(s).</span>
-            <Link href="/abonnement" className="font-medium underline">Choisir une formule</Link>
+            <span>
+              Essai gratuit : {access.daysLeft} jour(s) restant(s).
+              {access.cardOnFile ? " Votre abonnement démarrera ensuite automatiquement, sauf résiliation." : null}
+            </span>
+            <Link href="/abonnement" className="font-medium underline">{access.cardOnFile ? "Voir mon abonnement" : "Choisir une formule"}</Link>
           </div>
         ) : null}
         {access.reason === "paiement_en_retard" && role === "gerant" ? (

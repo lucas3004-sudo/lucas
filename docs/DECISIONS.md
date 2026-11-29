@@ -769,3 +769,14 @@ Statuts possibles : **Acceptée**, **Modifiée**, **Reportée**, **Refusée**, *
 - **Réponse** : une agence sans aucune visite ne produit pas de nouvelles données. Le prochain passage efface tout ce qui a dépassé sa durée, quel que soit le retard. Une tâche planifiée externe pourra appeler la même fonction en production si besoin.
 - **Révision** : à la mise en production, ou si la CNIL ou l'avocat recommandent d'autres durées.
 
+## D-079 — Essai gratuit de 7 jours, avec carte bancaire
+- **Date** : 2026-11-29 · **Statut** : Acceptée (demande du fondateur : « essai gratuit 7 jours et avec carte bancaire »).
+- **Contexte** : l'essai était de 14 jours, sans carte (D-057). Le fondateur veut un essai plus court, qui filtre les inscriptions peu sérieuses et enchaîne sur le paiement sans démarche de plus.
+- **Décision** :
+  - **paiement activé** : l'essai démarre quand le gérant choisit une formule et enregistre sa carte chez Stripe (`trial_period_days: 7`, carte toujours demandée). L'abonnement Stripe « trialing » est enregistré au statut **« essai »** (migration 0033), avec la formule choisie, dont les quotas s'appliquent, et la fin de l'essai comme échéance. Aucun débit pendant l'essai, résiliation possible avant ; une agence qui a déjà eu un abonnement n'a pas de second essai. Les crédits IA au-delà du quota ne sont pas facturés pendant l'essai ;
+  - **paiement pas encore activé** (préproduction) : 7 jours sans carte, pour que les démonstrations restent possibles ;
+  - les textes publics (accueil, inscription, abonnement) disent exactement ce que fait le logiciel : ils parlent de la carte seulement quand le paiement est activé ;
+  - le tableau du fondateur compte à part les agences inscrites qui n'ont pas encore enregistré de carte.
+- **Objection du Devil's Advocate** : demander la carte fait fuir une partie des agences qui auraient essayé.
+- **Réponse** : c'est le choix du fondateur, et il est réversible : revenir à un essai sans carte se fait en un réglage (`cardRequired`). Le taux d'inscription suivi dans le tableau du fondateur dira s'il faut revenir en arrière. L'avocat dira s'il faut un rappel avant la fin de l'essai (question posée dans les pages légales, D-077).
+- **Révision** : après les premières agences, selon la part d'inscrites qui enregistrent leur carte.
