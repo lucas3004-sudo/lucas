@@ -68,7 +68,7 @@ test("clavier : lien d'évitement en premier, focus visible, menu utilisable san
   await page.getByLabel("Adresse e-mail professionnelle").fill(`clavier-${run}@test.invalid`);
   await page.getByLabel("Mot de passe").fill("motdepasse-de-test-1234");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await page.getByLabel("Nom de l'agence").fill(`Agence Clavier ${run}`);
+  await page.getByLabel("Nom de l'agence", { exact: true }).fill(`Agence Clavier ${run}`);
   await page.getByLabel(/J'accepte, au nom de l'agence/).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour Kim" })).toBeVisible();
@@ -103,7 +103,7 @@ test("mobile (390 px) : pages et menu ouvert sans violation grave, sans défilem
   await page.getByLabel("Adresse e-mail professionnelle").fill(`mobile-${run}@test.invalid`);
   await page.getByLabel("Mot de passe").fill("motdepasse-de-test-1234");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await page.getByLabel("Nom de l'agence").fill(`Agence Mobile ${run}`);
+  await page.getByLabel("Nom de l'agence", { exact: true }).fill(`Agence Mobile ${run}`);
   await page.getByLabel(/J'accepte, au nom de l'agence/).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour Mia" })).toBeVisible();
@@ -142,9 +142,9 @@ for (const scheme of ["light", "dark"] as const) {
     await page.getByLabel("Adresse e-mail professionnelle").fill(`a11y-${scheme}-${run}@test.invalid`);
     await page.getByLabel("Mot de passe").fill("motdepasse-de-test-1234");
     await page.getByRole("button", { name: "Créer mon compte" }).click();
-    await expect(page.getByLabel("Nom de l'agence")).toBeVisible();
+    await expect(page.getByLabel("Nom de l'agence", { exact: true })).toBeVisible();
     problems.push(...(await audit(page, null))); // création de l'agence
-    await page.getByLabel("Nom de l'agence").fill(`Agence A11y ${scheme} ${run}`);
+    await page.getByLabel("Nom de l'agence", { exact: true }).fill(`Agence A11y ${scheme} ${run}`);
     await page.getByLabel(/J'accepte, au nom de l'agence/).check();
     await page.getByRole("button", { name: "Créer l'agence" }).click();
     await expect(page.getByRole("heading", { name: "Bonjour Alix" })).toBeVisible();

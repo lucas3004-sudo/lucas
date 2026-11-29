@@ -1,6 +1,6 @@
 /**
  * Conditions générales de vente — projet à faire relire par un avocat (D-077). Les prix, quotas,
- * durées d'essai et de grâce et les crédits IA sont lus dans la grille du logiciel
+ * délai de grâce et crédits IA sont lus dans la grille du logiciel
  * (packages/domain/src/billing) : le texte suit automatiquement toute modification de la grille.
  */
 import {
@@ -12,7 +12,6 @@ import {
   monthlyPrice,
   OVERAGE_UNIT_CENTS,
   PLANS,
-  TRIAL_DAYS,
   type Plan,
 } from "@immopilot/domain";
 import type { Metadata } from "next";
@@ -29,35 +28,29 @@ export const metadata: Metadata = {
 };
 
 const L = LEGAL_DOCUMENTS;
+/**
+ * Essai : 7 jours avec carte enregistrée au départ (décision du fondateur, D-079, code de l'essai
+ * modifié dans un chantier parallèle). À remplacer par TRIAL_DAYS une fois D-079 fusionné, si la
+ * constante vaut alors 7 : le texte suivra de nouveau la grille du logiciel.
+ */
+const ESSAI_JOURS = 7;
 const quota = (v: number | null) => (v === null ? "Illimité" : v === 0 ? "Non inclus" : fmt.number(v));
 const members = (p: Plan) =>
   p.extraSeatEur ? `${p.quotas.membres} inclus, puis ${fmt.euros(p.extraSeatEur)} HT par mois et par utilisateur supplémentaire` : quota(p.quotas.membres);
 
 function planRows() {
-  const essai = PLANS.essai;
-  return [
-    [
-      `Essai gratuit (${TRIAL_DAYS} jours)`,
-      "Gratuit",
-      quota(essai.quotas.membres),
-      quota(essai.quotas.dossiers),
-      quota(essai.quotas.copilot),
-      quota(essai.quotas.annonces_ia),
-      quota(essai.quotas.contacts),
-    ],
-    ...PAID_PLANS.map((id) => {
-      const p = PLANS[id];
-      return [
-        p.name,
-        `${fmt.euros(monthlyPrice(p) ?? 0)} HT`,
-        members(p),
-        quota(p.quotas.dossiers),
-        quota(p.quotas.copilot),
-        quota(p.quotas.annonces_ia),
-        quota(p.quotas.contacts),
-      ];
-    }),
-  ];
+  return PAID_PLANS.map((id) => {
+    const p = PLANS[id];
+    return [
+      p.name,
+      `${fmt.euros(monthlyPrice(p) ?? 0)} HT`,
+      members(p),
+      quota(p.quotas.dossiers),
+      quota(p.quotas.copilot),
+      quota(p.quotas.annonces_ia),
+      quota(p.quotas.contacts),
+    ];
+  });
 }
 
 const exportList = Object.values(EXPORT_DATASETS).map((name) => name.toLowerCase());
@@ -121,17 +114,39 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Chaque nouvelle agence bénéficie d&apos;un essai gratuit de <strong>{TRIAL_DAYS} jours</strong> à compter de la création de son espace, sans carte bancaire
-          et sans engagement. Pendant l&apos;essai, toutes les fonctions sont ouvertes dans les limites de la formule d&apos;essai (tableau de l&apos;article <a href="#formules">« Formules et prix »</a>) ; les
-          fonctions d&apos;intelligence artificielle n&apos;y sont pas incluses.
+          Chaque nouvelle agence bénéficie d&apos;un essai gratuit de <strong>{ESSAI_JOURS} jours</strong>, sans engagement{" "}
+          <Blank>point de départ exact à confirmer avec la mise en œuvre de D-079 : création de l&apos;espace de l&apos;agence ou enregistrement de la carte</Blank>.
+        </p>
+        <ul>
+          <li>
+            Au début de l&apos;essai, le gérant choisit une formule et <strong>enregistre une carte bancaire</strong> sur la page de paiement sécurisée de Stripe,
+            prestataire de paiement de l&apos;Éditeur. L&apos;Éditeur ne reçoit ni ne conserve le numéro de carte.
+          </li>
+          <li>
+            <strong>Aucun débit n&apos;a lieu pendant l&apos;essai</strong>{" "}
+            <Blank>préciser si Stripe réalise une vérification de la carte sans débit</Blank>.
+          </li>
+          <li>
+            À la fin de l&apos;essai, le prix de la formule choisie est <strong>prélevé automatiquement</strong>, puis chaque mois, <strong>sauf résiliation avant
+            la fin de l&apos;essai</strong>.
+          </li>
+          <li>
+            Le gérant peut <strong>résilier à tout moment</strong>, pendant l&apos;essai comme après, depuis son espace : page « Abonnement », bouton « Gérer
+            l&apos;abonnement ». Une résiliation pendant l&apos;essai évite tout prélèvement.{" "}
+            <Blank>rappel envoyé avant la fin de l&apos;essai : à prévoir avec la mise en service des e-mails, et à valider par l&apos;avocat</Blank>
+          </li>
+        </ul>
+        <p>
+          <Blank>
+            Quotas applicables pendant l&apos;essai à confirmer avec la mise en œuvre de D-079 : ceux de la formule choisie, ou ceux de l&apos;essai actuel du
+            logiciel ({fmt.number(PLANS.essai.quotas.dossiers ?? 0)} dossiers de biens par mois, {fmt.number(PLANS.essai.quotas.contacts ?? 0)} contacts,{" "}
+            {PLANS.essai.quotas.membres} utilisateurs, sans IA)
+          </Blank>
         </p>
         <p>
-          Si le gérant choisit une formule pendant l&apos;essai, sa carte est enregistrée au moment de la souscription et n&apos;est débitée qu&apos;à la fin de
-          l&apos;essai. À la fin de l&apos;essai sans formule, l&apos;accès au logiciel est suspendu dans les conditions de l&apos;article <a href="#suspension">« Suspension de l&apos;accès sans formule »</a> ; les données sont
-          conservées.
-        </p>
-        <p>
-          <Blank>Les quotas de l&apos;essai sont une hypothèse de préproduction à confirmer par le fondateur avant le lancement</Blank>
+          Si l&apos;essai se termine sans formule active (résiliation pendant l&apos;essai ou paiement refusé), l&apos;accès au logiciel est suspendu dans les
+          conditions de l&apos;article <a href="#suspension">« Suspension de l&apos;accès sans formule »</a> ; les données sont conservées.{" "}
+          <Blank>agences créées avant D-079 (essai de 14 jours sans carte) : mention éventuelle à décider</Blank>
         </p>
       </>
     ),
@@ -195,8 +210,8 @@ const sections: LegalSection[] = [
             seul un appel réussi est facturé, au prix en vigueur au moment de l&apos;appel ;
           </li>
           <li>
-            les crédits sont réservés aux Clients abonnés, qui ont enregistré un moyen de paiement ; ils ne sont pas proposés tant qu&apos;aucun abonnement
-            n&apos;est souscrit (l&apos;IA n&apos;est pas incluse dans l&apos;essai gratuit) ;
+            les crédits sont réservés aux Clients abonnés, qui ont enregistré un moyen de paiement{" "}
+            <Blank>application pendant l&apos;essai gratuit à confirmer avec la mise en œuvre de D-079</Blank> ;
           </li>
           <li>
             le gérant fixe un plafond mensuel dans « Formule » : {centsLabel(DEFAULT_OVERAGE_CAP_CENTS)} HT par défaut, de 0 à {centsLabel(MAX_OVERAGE_CAP_CENTS)}{" "}
@@ -221,8 +236,8 @@ const sections: LegalSection[] = [
       <p>
         Seul le gérant peut souscrire, modifier ou résilier l&apos;abonnement, depuis la page « Abonnement » du logiciel. Il choisit une formule et est dirigé vers la
         page de paiement sécurisée de Stripe, prestataire de paiement de l&apos;Éditeur, où il saisit son moyen de paiement, l&apos;adresse de facturation et, le
-        cas échéant, le numéro de TVA du Client. Le contrat d&apos;abonnement est conclu à la confirmation du paiement (ou, pendant l&apos;essai, de
-        l&apos;enregistrement de la carte). <Blank>Confirmation de la commande par e-mail : à prévoir avec la mise en service de l&apos;envoi d&apos;e-mails</Blank>
+        cas échéant, le numéro de TVA du Client. Le contrat d&apos;abonnement est conclu à l&apos;enregistrement de la carte au début de l&apos;essai ; le
+        premier prélèvement a lieu à la fin de l&apos;essai (article <a href="#essai">« Essai gratuit »</a>). <Blank>Confirmation de la commande par e-mail : à prévoir avec la mise en service de l&apos;envoi d&apos;e-mails</Blank>
       </p>
     ),
   },
@@ -233,7 +248,8 @@ const sections: LegalSection[] = [
       <>
         <ul>
           <li>
-            Le prix de la formule est payable d&apos;avance, chaque mois, par carte bancaire, prélevé automatiquement par Stripe à chaque échéance.{" "}
+            Le prix de la formule est payable d&apos;avance, chaque mois, par carte bancaire, prélevé automatiquement par Stripe à chaque échéance, la
+            première fois à la fin de l&apos;essai gratuit.{" "}
             <Blank>autres moyens de paiement éventuels à préciser</Blank>
           </li>
           <li>
@@ -279,7 +295,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          L&apos;accès au logiciel est suspendu lorsque l&apos;agence n&apos;a pas de formule en cours : fin de l&apos;essai sans souscription, abonnement résilié et
+          L&apos;accès au logiciel est suspendu lorsque l&apos;agence n&apos;a pas de formule en cours : essai terminé sans formule active, abonnement résilié et
           arrivé à son terme, ou paiement en échec au-delà du délai de grâce. Les utilisateurs de l&apos;agence sont alors dirigés vers la page
           « Abonnement », où le gérant peut souscrire une formule et retrouver l&apos;accès immédiatement.
         </p>

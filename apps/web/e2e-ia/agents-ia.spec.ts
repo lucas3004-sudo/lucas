@@ -45,7 +45,7 @@ const missionRow = (page: Page, agent: string) => page.getByRole("row").filter({
 test("le gérant crée son agence, prend une formule avec IA et invite un négociateur", async ({ page }) => {
   await page.goto("/inscription");
   await signUp(page, gerant);
-  await page.getByLabel("Nom de l'agence").fill(agency);
+  await page.getByLabel("Nom de l'agence", { exact: true }).fill(agency);
   await page.getByLabel(/J'accepte, au nom de l'agence/).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour Iris" })).toBeVisible();

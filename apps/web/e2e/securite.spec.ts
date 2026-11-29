@@ -23,7 +23,7 @@ test("un gérant active la double authentification puis se connecte en deux éta
   await page.getByLabel("Adresse e-mail professionnelle").fill(email);
   await page.getByLabel("Mot de passe").fill(password);
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await page.getByLabel("Nom de l'agence").fill(`Agence Sécurité ${run}`);
+  await page.getByLabel("Nom de l'agence", { exact: true }).fill(`Agence Sécurité ${run}`);
   await page.getByLabel(/J'accepte, au nom de l'agence/).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByText(/activez la double authentification/)).toBeVisible();

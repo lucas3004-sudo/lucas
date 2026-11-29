@@ -48,7 +48,7 @@ async function signUp(page: Page, name: string, email: string) {
   await page.getByLabel("Adresse e-mail professionnelle").fill(email);
   await page.getByLabel("Mot de passe").fill(password);
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await expect(page.getByLabel("Nom de l'agence")).toBeVisible();
+  await expect(page.getByLabel("Nom de l'agence", { exact: true })).toBeVisible();
 }
 
 test("les textes légaux s'ouvrent depuis le pied de page de l'accueil et des pages publiques", async ({ page }) => {
@@ -95,7 +95,7 @@ test("création d'agence : la case est obligatoire, l'acceptation est enregistr�
   await expect(box).not.toBeChecked();
   await expect(page.getByRole("link", { name: "CGV" })).toHaveAttribute("href", "/cgv");
   await expect(page.getByRole("link", { name: "contrat de traitement des données" })).toHaveAttribute("href", "/contrat-de-traitement");
-  await page.getByLabel("Nom de l'agence").fill(`Agence Conditions ${run}`);
+  await page.getByLabel("Nom de l'agence", { exact: true }).fill(`Agence Conditions ${run}`);
 
   // Sans la case : le navigateur bloque l'envoi.
   await page.getByRole("button", { name: "Créer l'agence" }).click();
