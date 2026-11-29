@@ -8,7 +8,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const run = Date.now().toString(36);
-const PUBLIC_PAGES = ["/", "/connexion", "/inscription"];
+const PUBLIC_PAGES = ["/", "/connexion", "/inscription", "/mot-de-passe-oublie", "/nouveau-mot-de-passe", "/adresse-confirmee"];
 const APP_PAGES = [
   "/app", "/app/contacts", "/app/contacts/nouveau", "/app/proprietes", "/app/proprietes/nouveau", "/app/proprietes/nouveau?prospection=1",
   "/app/prospection", "/app/biens", "/app/biens/nouveau",

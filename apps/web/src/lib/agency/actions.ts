@@ -15,11 +15,12 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { audit } from "../audit";
 import { quotaError } from "../billing/plan";
-import { getAuth } from "../auth/server";
-import { ROLES } from "../auth/roles";
+import { getAuth, getAuthPool } from "../auth/server";
+import { ROLE_LABELS, ROLES } from "../auth/roles";
 import { appUrl } from "../server/env";
 import { getTenantPool } from "../server/db";
 import { requireAgency, requireUser, roleInAgency } from "./context";
+import { defaultInvitationEmailDeps, deliverInvitationEmail, invitationNotice } from "./invitation-email";
 import { agencySlug, canChangeRole, canEditAgencyName, canEditSettings, canInvite, canRemoveMember } from "./rules";
 
 export type ActionState = { error?: string; success?: string; link?: string };
@@ -162,12 +163,17 @@ export async function inviteMemberAction(_prev: ActionState, form: FormData): Pr
   } catch (error) {
     return failure(error, "L'invitation a échoué.");
   }
+  const link = `${appUrl()}/invitation/${invitationId}`;
+  const emailStatus = await deliverInvitationEmail(defaultInvitationEmailDeps(getAuthPool()), {
+    to: parsed.data.email, link, agencyName: ctx.org.name, inviterId: ctx.user.id, inviterName: ctx.user.name,
+    roleLabel: ROLE_LABELS[parsed.data.role],
+  });
   await audit({
     orgId: ctx.org.id, userId: ctx.user.id, action: "equipe.invitation_creee",
-    targetType: "invitation", targetId: invitationId, details: { email: parsed.data.email, role: parsed.data.role },
+    targetType: "invitation", targetId: invitationId, details: { email: parsed.data.email, role: parsed.data.role, envoiEmail: emailStatus },
   });
   revalidatePath("/app/equipe");
-  return { success: `Invitation créée pour ${parsed.data.email}.`, link: `${appUrl()}/invitation/${invitationId}` };
+  return { success: invitationNotice(parsed.data.email, emailStatus), link };
 }
 
 export async function cancelInvitationAction(form: FormData): Promise<void> {

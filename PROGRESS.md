@@ -27,6 +27,8 @@ d'acceptation sont vérifiés.
 
 **Agents (sans IA)** : Agent Center avec 5 agents déterministes (qualité des données, Opportunity Finder, veille des échéances, veille des mandats, détection des doublons) ; passerelle d'outils qui refuse tout ce qui dépasse la fiche ; boîte d'approbations (aucune fusion sans décision humaine). **Passage automatique une fois par jour** à la première connexion de chaque utilisateur (D-064).
 
+**E-mails (éteints sans clé Brevo)** : mot de passe oublié (lien de 30 minutes à usage unique, aucune fuite d'existence d'un compte), confirmation de l'adresse des nouveaux comptes (les comptes existants ne sont jamais bloqués), invitations envoyées par e-mail ; testés de bout en bout avec un faux serveur Brevo (D-076, [guide](docs/emails.md)).
+
 **Agents IA (éteints sans clé)** : Rédacteur d'annonces (avec approbation), Analyse des annonces (prix face aux ventes DVF, conseils), Relances (message prêt pour l'acquéreur), récap rédigé ; aucune donnée de contact envoyée ; testés de bout en bout avec un faux serveur d'IA (D-069).
 
 **Crédits IA à l'usage** : au-delà du forfait, 2 € les 100 échanges et 0,20 € l'annonce IA, plafond mensuel choisi par le gérant (30 € par défaut), ligne ajoutée à la facture Stripe de renouvellement (D-065). Côté Stripe, à vérifier avec une vraie clé de test.
@@ -113,7 +115,7 @@ Testé sur une vraie adresse d'Amiens : 82 comparables, 114 000 à 169 000 €.
 
 ## Lacunes connues (à combler avant de vraies agences)
 - **Photos stockées en base** (D-042) : environ 100 à 150 biens illustrés dans l'offre gratuite de Supabase. Il faudra un stockage d'objets avant la production (accord du fondateur nécessaire).
-- **Vérification de l'adresse e-mail** et envoi des invitations par e-mail : nécessitent un service d'e-mail, donc un compte externe (D-023).
+- **Vérification de l'adresse e-mail**, récupération du mot de passe et envoi des invitations par e-mail : **prêts, en attente de la clé Brevo** (D-076). Le premier envoi réel reste à vérifier.
 - **Double authentification** : construite et testée (D-043), mais seulement rappelée au gérant et aux managers. Elle devra devenir obligatoire avant la production, avec une procédure de récupération par e-mail (Brevo).
 - ~~CSP sans nonces~~ : **corrigé le 2026-11-21** (CSP à nonce par requête, D-045).
 
@@ -122,7 +124,7 @@ Le travail qui ne dépendait de personne est fait (point du 2026-11-21). Ce qui 
 
 1. **Mise en ligne (Vercel)** : ✅ faite le 2026-11-22 par le fondateur (dossier `apps/web`, variables collées, déploiement « Ready », `/api/health` à « ok »). Reste à faire : déconnecter le second projet Vercel « saas », qui échoue à chaque modification (https://vercel.com/lucasblaevoet30-7777s-projects/saas/settings/git).
 
-2. **Compte Brevo** (e-mails), choisi le 2026-11-20. Il permettra la vérification des adresses, l'envoi des invitations et la récupération de compte, nécessaire pour rendre la double authentification obligatoire (D-043).
+2. **Compte Brevo** (e-mails), choisi le 2026-11-20. **Le code est prêt (D-076)** : vérification des adresses, invitations par e-mail, mot de passe oublié. Reste à faire par le fondateur : créer le compte sur https://www.brevo.com, valider l'adresse ou le domaine d'envoi, créer la clé et l'ajouter dans Vercel (https://vercel.com/lucasblaevoet30-7777s-projects/lucas/settings/environment-variables), puis redéployer. Pas à pas : `docs/emails.md`. La récupération par e-mail permettra ensuite de rendre la double authentification obligatoire (D-043).
 3. **Valider trois hypothèses de quotas** (D-048) : Investisseur avec 100 contacts et 1 membre, quotas de l'Essai, « 1 utilisateur » en Solo et Pro. Ces valeurs sont modifiables en une ligne.
 4. **Clé API Anthropic** : à ajouter par le fondateur dans Vercel (`ANTHROPIC_API_KEY`, décision du 2026-11-23), puis redéployer. C'est le seul blocage de l'assistant IA (D-063).
 5. **Stockage des photos avant la production** (D-042) : un stockage d'objets sera nécessaire au-delà d'environ 100 à 150 biens illustrés (compte ou offre selon le volume).
@@ -135,6 +137,7 @@ Décidé le 2026-11-20 : prix d'entrée (D-014), cible « petites agences » (D-
 
 ## Journal
 - **2026-11-29, essai de 7 jours avec carte (D-079)** : quand le paiement est activé, l'essai démarre en choisissant une formule et en enregistrant une carte chez Stripe (7 jours sans débit, résiliable avant, pas de second essai) ; sans paiement activé (préproduction), 7 jours sans carte. Textes de l'accueil, de l'inscription et de l'abonnement alignés sur ce que fait le logiciel ; tableau du fondateur : agences inscrites sans carte. Migration 0033 (statut « essai »). Tests : domaine 160, site 89, base 76, bout en bout de l'abonnement.
+- **2026-11-29, e-mails par Brevo (D-076)** : mot de passe oublié (même réponse que le compte existe ou non, lien de 30 minutes à usage unique, sessions fermées après le changement), confirmation de l'adresse des nouveaux comptes (comptes existants jamais bloqués, migration 0032), invitations envoyées par e-mail avec le lien à copier gardé ; **tout est éteint tant que la clé n'est pas dans Vercel**. Testé contre un faux serveur Brevo local, aucun envoi réel. Tests : 38 tests unitaires ajoutés, 7 scénarios de bout en bout avec le faux serveur (ajoutés à la CI), 2 sans clé ; contre-épreuves faites. Pas à pas du fondateur : `docs/emails.md`.
 - **2026-11-28, style sobre « étude » (D-075)** : audit des clichés « IA » ([rapport](docs/design/audit-design-2026-11.md)) puis refonte du style : papier ivoire, encre, accent brique, filets fins, titres en Source Serif 4, plus de lueur, de verre dépoli ni de scène animée. Page d'accueil réécrite avec de vraies captures du logiciel actuel et une section sur l'origine des chiffres ; textes vérifiés (l'export ne contient pas les photos, « bientôt » seulement si l'IA est éteinte). Logiciel : barre latérale claire, bouton d'aide qui ne cache plus de commande, boutons qui ne débordent plus. Aucune fonction retirée ; accessibilité WCAG 2.1 AA verte en clair et en sombre. Captures avant/après : `docs/captures/design-2026-11/`.
 - **2026-11-29, plan de mise en production** : étapes, rôles du fondateur et de Claude, variables de production ; vérifié : l'offre gratuite de Vercel est réservée à l'usage non commercial et le projet Supabase gratuit se met en pause sans activité, donc passage en Pro des deux avant la première agence payante ([plan](docs/mise-en-production.md)).
 - **2026-11-28, fusion** : durées de conservation fusionnées ([PR n° 38](https://github.com/lucas3004-sudo/lucas/pull/38)) ; migration 0030 appliquée en préproduction (30 migrations, 113 règles d'accès, mêmes fonctions, droits et colonnes qu'en local, contrôleur Supabase : 0 alerte).

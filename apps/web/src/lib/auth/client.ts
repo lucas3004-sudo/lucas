@@ -32,6 +32,12 @@ const MESSAGES: Record<string, string> = {
   ACCOUNT_TEMPORARILY_LOCKED: "Trop d'essais incorrects : compte bloqué temporairement. Réessayez plus tard.",
   TOTP_ALREADY_ENABLED: "La double authentification est déjà activée.",
   INVALID_ORIGIN: "Cette adresse du site n'est pas reconnue pour la connexion : utilisez l'adresse principale du site.",
+  // E-mails (D-076)
+  EMAIL_NOT_VERIFIED: "Confirmez d'abord votre adresse e-mail : ouvrez le lien reçu à l'inscription.",
+  INVALID_TOKEN: "Ce lien n'est plus valable : il a déjà servi ou il a expiré.",
+  TOKEN_EXPIRED: "Ce lien a expiré.",
+  RESET_PASSWORD_DISABLED: "La récupération du mot de passe par e-mail n'est pas encore ouverte.",
+  VERIFICATION_EMAIL_NOT_ENABLED: "L'envoi d'e-mails n'est pas encore ouvert.",
 };
 
 export function authErrorMessage(error: { code?: string; status?: number } | null | undefined): string {

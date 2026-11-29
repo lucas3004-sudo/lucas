@@ -34,6 +34,7 @@ export const EXPECTED_MIGRATIONS = [
   "0028_securite.sql",
   "0029_tableau_fondateur.sql",
   "0030_conservation.sql",
+  "0032_email_verification.sql",
   "0033_essai_carte.sql",
 ] as const;
 
