@@ -1,7 +1,7 @@
 /**
  * Politique de confidentialité — projet à faire relire par un avocat (D-077). Les durées de
- * conservation sont celles réellement appliquées par la base (migrations 0028, 0029, 0031 et le
- * chantier « conservation ») ; ce qui n'est pas encore décidé reste entre crochets.
+ * conservation sont celles réellement appliquées par la base (migrations 0028 à 0031,
+ * D-078 : effacement automatique une fois par jour) ; ce qui n'est pas encore décidé reste entre crochets.
  */
 import { LEGAL_DOCUMENTS } from "@immopilot/domain";
 import type { Metadata } from "next";
@@ -15,7 +15,6 @@ export const metadata: Metadata = {
 };
 
 const L = LEGAL_DOCUMENTS;
-const CONSERVATION_RULE = "Règle du chantier « conservation », à vérifier en ligne avant publication";
 
 const intro = (
   <p>
@@ -246,19 +245,19 @@ const sections: LegalSection[] = [
             [
               "Sessions de connexion (adresse IP, navigateur)",
               <>
-                Valables 7 jours au plus, effacées 7 jours après leur expiration. <Blank>{CONSERVATION_RULE}</Blank>
+                Valables 7 jours au plus, effacées 7 jours après leur expiration.
               </>,
             ],
             [
               "Compteurs de tentatives de connexion (adresse IP)",
               <>
-                Effacés après un jour sans nouvelle tentative. <Blank>{CONSERVATION_RULE}</Blank>
+                Effacés après un jour sans nouvelle tentative.
               </>,
             ],
             [
               "Jetons de vérification (double authentification, invitations)",
               <>
-                Effacés un jour après leur expiration ; une invitation expire au bout de 7 jours. <Blank>{CONSERVATION_RULE}</Blank>
+                Effacés un jour après leur expiration ; une invitation expire au bout de 7 jours.
               </>,
             ],
             ["Mesure d'audience", "13 mois, puis effacement automatique."],
@@ -266,7 +265,7 @@ const sections: LegalSection[] = [
             [
               "Journal d'activité de l'agence (qui a fait quoi, quand)",
               <>
-                1 an, puis effacement automatique, durée recommandée par la CNIL pour ce type de journal. <Blank>{CONSERVATION_RULE}</Blank>
+                1 an, puis effacement automatique, durée recommandée par la CNIL pour ce type de journal.
               </>,
             ],
             [
@@ -292,9 +291,10 @@ const sections: LegalSection[] = [
             ],
           ]}
         />
+        <p>Les effacements automatiques ont lieu une fois par jour.</p>
         <p>
           Les données que les agences enregistrent sur leurs clients sont conservées selon les règles fixées par chaque agence. Pour l&apos;y aider, le logiciel
-          signale au gérant les contacts sans échange depuis 3 ans, qu&apos;il peut supprimer ou recontacter <Blank>{CONSERVATION_RULE}</Blank>. À la fin du contrat
+          signale au gérant, dans « Qualité des données », les contacts sans échange depuis 3 ans (fiche, tâche, accord, recherche ou affaire), qu&apos;il peut supprimer ou recontacter : ils ne sont jamais effacés d&apos;office. À la fin du contrat
           d&apos;une agence, ses données sont restituées puis supprimées selon le contrat de traitement des données.
         </p>
       </>

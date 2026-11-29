@@ -341,8 +341,8 @@ const sections: LegalSection[] = [
           [
             "Durées",
             <>
-              Fixées par le Client. Le journal d&apos;activité est effacé au bout d&apos;un an ; les contacts sans échange depuis 3 ans sont signalés au gérant, qui
-              décide. <Blank>Règles du chantier « conservation », à vérifier en ligne avant publication</Blank>
+              Fixées par le Client. Le Service efface automatiquement le journal d&apos;activité au bout d&apos;un an et signale au gérant, dans « Qualité des
+              données », les contacts sans échange depuis 3 ans, sans jamais les effacer d&apos;office : le Client décide.
             </>,
           ],
           ["Lieu", "Hébergement dans la région de Paris (France) ; accès et transferts selon l'annexe 3."],
@@ -390,7 +390,7 @@ const sections: LegalSection[] = [
         <h3>Traçabilité</h3>
         <ul>
           <li>
-            Journal d&apos;activité de chaque agence, en ajout seul : le site ne peut ni modifier ni effacer une entrée, même pour le gérant.
+            Journal d&apos;activité de chaque agence, en ajout seul : le site ne peut ni modifier ni effacer une entrée, même pour le gérant, ni l&apos;antidater.
           </li>
           <li>Historique de chaque bien tenu par la base elle-même ; preuves d&apos;acceptation des textes non modifiables.</li>
           <li>Appels à l&apos;IA enregistrés (jetons, coût) sans leur contenu.</li>
@@ -425,6 +425,10 @@ const sections: LegalSection[] = [
             bien.
           </li>
           <li>Adresses IP jamais enregistrées par la mesure d&apos;audience ; empreintes d&apos;IP de la page d&apos;estimation effacées au bout de 2 jours.</li>
+          <li>
+            Effacement automatique, une fois par jour, des entrées du journal d&apos;activité de plus d&apos;un an, des sessions expirées depuis plus de 7 jours et
+            des jetons et compteurs de tentatives expirés.
+          </li>
           <li>Aucune donnée d&apos;une agence ne sert aux autres agences ni à entraîner un modèle.</li>
         </ul>
         <h3>Exploitation</h3>
