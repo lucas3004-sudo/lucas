@@ -8,6 +8,7 @@
  * - une agence existante sans acceptation n'est pas bloquée : son gérant est invité à accepter, un autre
  *   membre ne le peut pas ; sans formule, le gérant retrouve l'export de ses données sur « Abonnement ».
  */
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import pg from "pg";
 
@@ -40,6 +41,15 @@ async function expectLegalPage(page: Page, doc: (typeof DOCS)[number]) {
   await first.click();
   await expect(page).toHaveURL(new RegExp(`${anchor}$`));
   await expect(page.locator(anchor).getByRole("heading", { level: 2 })).toHaveText(/^1\. /);
+}
+
+/** Violations graves ou critiques (WCAG 2.1 AA) de la page affichée, comme dans accessibilite.spec.ts. */
+async function seriousViolations(page: Page) {
+  await page.waitForLoadState("networkidle");
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  return results.violations
+    .filter((v) => v.impact === "serious" || v.impact === "critical")
+    .map((v) => `${page.url()} : ${v.id} (${v.impact}) — ${v.help}`);
 }
 
 async function signUp(page: Page, name: string, email: string) {
@@ -190,6 +200,7 @@ test("agence existante sans acceptation : le gérant est invité sans être bloq
   await expect(page).toHaveURL(/\/app\/parametres#conditions$/);
   const card = page.locator("#conditions");
   await expect(card).toContainText("L'agence n'a pas encore accepté");
+  const problems = await seriousViolations(page); // carte « à accepter », avec la case et le bouton
   await card.getByRole("button", { name: "Accepter au nom de l'agence" }).click();
   expect(await page.getByLabel(ACCEPT).evaluate((el) => (el as HTMLInputElement).validity.valueMissing)).toBe(true);
   await page.getByLabel(ACCEPT).check();
@@ -216,6 +227,8 @@ test("agence existante sans acceptation : le gérant est invité sans être bloq
   await expect(page.getByRole("heading", { name: "Récupérer les données de l'agence" })).toBeVisible();
   await expect(page.getByText("l'export demande la double authentification, qui n'est pas activée")).toBeVisible();
   await expect(page.getByRole("link", { name: "CGV" })).toHaveAttribute("href", "/cgv");
+  problems.push(...(await seriousViolations(page))); // page « Abonnement » avec l'export
+  expect(problems, problems.join("\n")).toEqual([]);
   await nego.page.goto("/abonnement");
   await expect(nego.page.getByRole("heading", { name: "Récupérer les données de l'agence" })).toHaveCount(0);
 
