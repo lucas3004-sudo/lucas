@@ -12,6 +12,7 @@ import {
   monthlyPrice,
   OVERAGE_UNIT_CENTS,
   PLANS,
+  TRIAL_DAYS,
   type Plan,
 } from "@immopilot/domain";
 import type { Metadata } from "next";
@@ -28,12 +29,8 @@ export const metadata: Metadata = {
 };
 
 const L = LEGAL_DOCUMENTS;
-/**
- * Essai : 7 jours avec carte enregistrée au départ (décision du fondateur, D-079, code de l'essai
- * modifié dans un chantier parallèle). À remplacer par TRIAL_DAYS une fois D-079 fusionné, si la
- * constante vaut alors 7 : le texte suivra de nouveau la grille du logiciel.
- */
-const ESSAI_JOURS = 7;
+/** Essai : 7 jours avec carte enregistrée au départ (D-079), durée lue dans la règle du logiciel. */
+const ESSAI_JOURS = TRIAL_DAYS;
 const quota = (v: number | null) => (v === null ? "Illimité" : v === 0 ? "Non inclus" : fmt.number(v));
 const members = (p: Plan) =>
   p.extraSeatEur ? `${p.quotas.membres} inclus, puis ${fmt.euros(p.extraSeatEur)} HT par mois et par utilisateur supplémentaire` : quota(p.quotas.membres);
@@ -114,8 +111,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Chaque nouvelle agence bénéficie d&apos;un essai gratuit de <strong>{ESSAI_JOURS} jours</strong>, sans engagement{" "}
-          <Blank>point de départ exact à confirmer avec la mise en œuvre de D-079 : création de l&apos;espace de l&apos;agence ou enregistrement de la carte</Blank>.
+          Chaque nouvelle agence bénéficie d&apos;un essai gratuit de <strong>{ESSAI_JOURS} jours</strong>, sans engagement. L&apos;essai commence au moment où le gérant enregistre sa carte bancaire.
         </p>
         <ul>
           <li>
@@ -137,16 +133,12 @@ const sections: LegalSection[] = [
           </li>
         </ul>
         <p>
-          <Blank>
-            Quotas applicables pendant l&apos;essai à confirmer avec la mise en œuvre de D-079 : ceux de la formule choisie, ou ceux de l&apos;essai actuel du
-            logiciel ({fmt.number(PLANS.essai.quotas.dossiers ?? 0)} dossiers de biens par mois, {fmt.number(PLANS.essai.quotas.contacts ?? 0)} contacts,{" "}
-            {PLANS.essai.quotas.membres} utilisateurs, sans IA)
-          </Blank>
+          Pendant l&apos;essai, les quotas de la formule choisie s&apos;appliquent. Une agence qui a déjà eu un abonnement ne bénéficie pas d&apos;un second
+          essai.
         </p>
         <p>
           Si l&apos;essai se termine sans formule active (résiliation pendant l&apos;essai ou paiement refusé), l&apos;accès au logiciel est suspendu dans les
-          conditions de l&apos;article <a href="#suspension">« Suspension de l&apos;accès sans formule »</a> ; les données sont conservées.{" "}
-          <Blank>agences créées avant D-079 (essai de 14 jours sans carte) : mention éventuelle à décider</Blank>
+          conditions de l&apos;article <a href="#suspension">« Suspension de l&apos;accès sans formule »</a> ; les données sont conservées.
         </p>
       </>
     ),

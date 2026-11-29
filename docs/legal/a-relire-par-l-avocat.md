@@ -133,11 +133,10 @@ Autres crochets à compléter dans les textes eux-mêmes :
     pendant l'essai, prélèvement automatique de la formule choisie à la fin de l'essai sauf résiliation avant, résiliation
     possible à tout moment depuis l'espace du gérant. Points à valider :
     - un rappel avant la fin de l'essai (obligatoire pour un consommateur ? bonne pratique pour un professionnel) ;
-    - le point de départ exact de l'essai et les quotas applicables pendant l'essai (le code de D-079 est en cours dans un
-      chantier parallèle) ;
-    - le sort des agences créées avant D-079 (essai de 14 jours sans carte).
-    La durée de 7 jours est écrite dans la page des CGV (`ESSAI_JOURS`) : à relier à la constante du logiciel une fois
-    D-079 fusionné.
+    - fonctionnement retenu dans le logiciel (D-079) : l'essai commence quand le gérant enregistre sa carte ; les quotas de
+      la formule choisie s'appliquent ; une agence déjà abonnée une fois n'a pas de second essai. Aucune vraie agence n'a été
+      créée avec l'ancien essai de 14 jours (seulement des comptes de test en préproduction).
+    La durée affichée dans les CGV est lue dans la règle du logiciel (`TRIAL_DAYS`).
 17. **Résiliation** : prise d'effet (fin de la période payée ou immédiate) et changement de formule : cela dépend du
     réglage du portail Stripe, à vérifier dans le tableau de bord Stripe. Non-remboursement de la période en cours.
 18. **Pénalités de retard** (article L441-10 du Code de commerce) et indemnité forfaitaire de 40 € (article D441-5) :
@@ -150,7 +149,7 @@ Autres crochets à compléter dans les textes eux-mêmes :
     L221-25), formulaire type, garantie de conformité des services numériques (articles L224-25-12 et suivants), médiateur
     (article L612-1), règles des contrats reconduits tacitement.
 23. **Crédits IA à l'usage** : la facturation sur la facture suivante est testée avec des factures simulées, pas encore contre
-    Stripe (D-065). Leur application pendant l'essai est à confirmer avec D-079.
+    Stripe (D-065). Pendant l'essai, ils ne sont pas facturés : au-delà du quota de la formule, l'usage de l'IA s'arrête jusqu'au premier paiement (D-079).
 
 ### 4.5 Politique de confidentialité
 
