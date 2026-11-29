@@ -84,7 +84,8 @@ test("1. inscription : le compte attend la confirmation de l'adresse, puis s'act
 
   await page.goto(link);
   await expect(page.getByRole("heading", { name: "Créer l'espace de votre agence" })).toBeVisible();
-  await page.getByLabel("Nom de l'agence").fill(agency);
+  await page.getByLabel("Nom de l'agence", { exact: true }).fill(agency);
+  await page.getByLabel(/J'accepte, au nom de l'agence/).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour Iris" })).toBeVisible();
 
@@ -245,7 +246,8 @@ test("5. un compte créé avant l'activation des e-mails n'est jamais bloqué, m
   await expect(page.getByRole("heading", { name: "Créer l'espace de votre agence" })).toBeVisible();
 
   // Il peut confirmer son adresse quand il veut, depuis « Sécurité du compte ».
-  await page.getByLabel("Nom de l'agence").fill(`Agence Ancienne ${run}`);
+  await page.getByLabel("Nom de l'agence", { exact: true }).fill(`Agence Ancienne ${run}`);
+  await page.getByLabel(/J'accepte, au nom de l'agence/).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour Ancien" })).toBeVisible();
   await page.goto("/app/securite");
