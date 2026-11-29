@@ -94,6 +94,20 @@ test("1. inscription : le compte attend la confirmation de l'adresse, puis s'act
   await expect(page.getByText("Votre adresse e-mail est confirmée. Connectez-vous pour continuer.")).toBeVisible();
 });
 
+test("1 bis. impossible de s'exempter de la confirmation en l'écrivant soi-même dans la demande d'inscription", async ({ request, baseURL }) => {
+  const email = `mail-tricheur-${run}@test.invalid`;
+  const headers = { origin: baseURL! };
+  const signUp = await request.post("/api/auth/sign-up/email", {
+    data: { name: "Tricheur", email, password, emailVerificationRequired: false, emailVerified: true },
+    headers,
+  });
+  // Better Auth refuse le champ réservé, ou l'ignore : dans les deux cas, pas de session.
+  if (signUp.ok()) expect((await signUp.json()).token).toBeNull();
+  const signIn = await request.post("/api/auth/sign-in/email", { data: { email, password }, headers });
+  expect(signIn.status()).not.toBe(200);
+  if (signUp.ok()) expect((await signIn.json()).code).toBe("EMAIL_NOT_VERIFIED");
+});
+
 test("2. une adresse déjà inscrite reçoit la même réponse, et son titulaire est prévenu par e-mail", async ({ page, request }) => {
   await page.goto("/inscription");
   await signUp(page, { name: "Quelqu'un d'autre", email: gerant.email });
