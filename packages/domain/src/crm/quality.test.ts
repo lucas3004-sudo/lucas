@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contactsWithoutValidConsent, duplicateGroups } from "./quality";
+import { contactsWithoutValidConsent, duplicateGroups, isDormantContact } from "./quality";
 
 describe("qualité des données", () => {
   it("regroupe les doublons probables par e-mail, téléphone puis nom complet", () => {
@@ -37,3 +37,18 @@ describe("qualité des données", () => {
     expect(missing).toEqual(["retire", "expire", "aucun"]);
   });
 });
+
+describe("contacts sans échange depuis 3 ans (D-078)", () => {
+  it("au-delà de 3 ans jour pour jour : à supprimer ou recontacter ; la veille de l'échéance : non", () => {
+    expect(isDormantContact("2023-11-28", "2026-11-28")).toBe(false);
+    expect(isDormantContact("2023-11-27", "2026-11-28")).toBe(true);
+    expect(isDormantContact("2025-01-01", "2026-11-28")).toBe(false);
+  });
+  it("un 29 février se compare au 28 février trois ans plus tard", () => {
+    expect(isDormantContact("2024-02-28", "2027-02-28")).toBe(false);
+    expect(isDormantContact("2024-02-27", "2027-02-28")).toBe(true);
+    expect(isDormantContact("2025-02-28", "2028-02-29")).toBe(false);
+    expect(isDormantContact("2025-02-27", "2028-02-29")).toBe(true);
+  });
+});
+
