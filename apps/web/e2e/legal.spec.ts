@@ -93,8 +93,9 @@ test("création d'agence : la case est obligatoire, l'acceptation est enregistr�
   await signUp(page, "Clara Conditions", `conditions-${run}@test.invalid`);
   const box = page.getByLabel(ACCEPT);
   await expect(box).not.toBeChecked();
-  await expect(page.getByRole("link", { name: "CGV" })).toHaveAttribute("href", "/cgv");
-  await expect(page.getByRole("link", { name: "contrat de traitement des données" })).toHaveAttribute("href", "/contrat-de-traitement");
+  const form = page.locator("form");
+  await expect(form.getByRole("link", { name: "CGV" })).toHaveAttribute("href", "/cgv");
+  await expect(form.getByRole("link", { name: "contrat de traitement des données" })).toHaveAttribute("href", "/contrat-de-traitement");
   await page.getByLabel("Nom de l'agence", { exact: true }).fill(`Agence Conditions ${run}`);
 
   // Sans la case : le navigateur bloque l'envoi.
@@ -105,10 +106,13 @@ test("création d'agence : la case est obligatoire, l'acceptation est enregistr�
   // Contrôle du serveur : même si le navigateur n'impose pas la case, l'agence n'est pas créée.
   await box.evaluate((el) => el.removeAttribute("required"));
   await page.getByRole("button", { name: "Créer l'agence" }).click();
-  await expect(page.getByRole("alert")).toContainText("cochez la case d'acceptation des CGV et du contrat de traitement des données");
+  await expect(page.getByRole("alert").filter({ hasText: "Pour créer l'agence" })).toHaveText(
+    "Pour créer l'agence, cochez la case d'acceptation des CGV et du contrat de traitement des données.",
+  );
   await expect(page).toHaveURL(/\/agence\/nouvelle$/);
 
-  // Avec la case : l'agence est créée et l'acceptation enregistrée.
+  // Avec la case : l'agence est créée et l'acceptation enregistrée (le formulaire a été vidé après le refus).
+  await page.getByLabel("Nom de l'agence", { exact: true }).fill(`Agence Conditions ${run}`);
   await page.getByLabel(ACCEPT).check();
   await page.getByRole("button", { name: "Créer l'agence" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour Clara" })).toBeVisible();
