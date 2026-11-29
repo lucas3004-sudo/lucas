@@ -14,6 +14,7 @@ import { fmt } from "@/lib/format";
 import { buttonClass } from "@/ui/button";
 import { cn } from "@/ui/cn";
 import { LogoMark } from "@/ui/logo";
+import { SiteFooter } from "./_site/site-footer";
 import { VisitBeacon } from "./_site/visit-beacon";
 import "./_site/site.css";
 
@@ -410,26 +411,7 @@ export default async function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-line py-10 text-sm text-ink-muted">
-        <div className={cn(container, "flex flex-col gap-6 md:flex-row md:items-start md:justify-between")}>
-          <div className="max-w-md space-y-3">
-            <span className="inline-flex items-center gap-2.5 text-ink">
-              <LogoMark className="size-6" />
-              <span className="text-[15px] font-semibold tracking-[-0.01em]">ImmoPilot</span>
-            </span>
-            <p>Logiciel de gestion pour les agences immobilières indépendantes.</p>
-            <p>Données publiques : DVF (DGFiP), ADEME, Géorisques, ANIL, BAN, IGN, sous licence ouverte.</p>
-          </div>
-          <nav aria-label="Liens du pied de page" className="flex flex-wrap gap-x-6 gap-y-2 md:flex-col">
-            <a href="#logiciel" className="hover:text-ink">Le logiciel</a>
-            <a href="#donnees" className="hover:text-ink">Les données</a>
-            <a href="#tarifs" className="hover:text-ink">Tarifs</a>
-            <a href="#questions" className="hover:text-ink">Questions fréquentes</a>
-            <Link href="/connexion" className="hover:text-ink">Se connecter</Link>
-          </nav>
-        </div>
-        <p className={cn(container, "mt-8")}>© {new Date().getFullYear()} ImmoPilot</p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

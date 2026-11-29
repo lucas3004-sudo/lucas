@@ -32,3 +32,116 @@
     transition: none;
   }
 }
+
+/*
+ * Textes légaux (D-077) : lecture longue, titres numérotés, listes et tableaux sobres. Les champs
+ * à remplir (« [Raison sociale] ») sont surlignés pour être repérés à la relecture.
+ */
+.legal-prose {
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.legal-prose > * + * {
+  margin-top: 0.85rem;
+}
+.legal-prose h3 {
+  margin-top: 1.6rem;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.legal-prose ul,
+.legal-prose ol {
+  padding-left: 1.3rem;
+}
+.legal-prose ul {
+  list-style: disc;
+}
+.legal-prose ol {
+  list-style: decimal;
+}
+.legal-prose li + li {
+  margin-top: 0.4rem;
+}
+.legal-prose li > ul,
+.legal-prose li > ol {
+  margin-top: 0.4rem;
+}
+.legal-prose li::marker {
+  color: var(--ink-subtle);
+}
+.legal-prose a {
+  color: var(--brand-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.legal-prose a:hover {
+  text-decoration: none;
+}
+.legal-prose strong {
+  font-weight: 600;
+}
+.legal-blank {
+  border-radius: 3px;
+  background: var(--brand-soft);
+  padding: 0 0.2em;
+  color: var(--ink);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.legal-table {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+.legal-table:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.legal-table table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.legal-table caption {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink);
+}
+.legal-table th,
+.legal-table td {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.legal-table thead th {
+  background: var(--surface-muted);
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.legal-table tbody th {
+  font-weight: 600;
+}
+.legal-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+@media print {
+  .legal-prose {
+    font-size: 11pt;
+  }
+  .legal-table {
+    overflow: visible;
+    border: 0;
+  }
+  .legal-table table {
+    min-width: 0;
+  }
+}
