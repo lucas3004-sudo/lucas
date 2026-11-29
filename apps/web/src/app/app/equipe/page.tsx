@@ -5,6 +5,7 @@ import { requireAgency } from "@/lib/agency/context";
 import { canManageTeam } from "@/lib/agency/rules";
 import { assignableRoles, isAgencyRole, ROLE_LABELS } from "@/lib/auth/roles";
 import { getAuth } from "@/lib/auth/server";
+import { emailEnabled } from "@/lib/email/config";
 import { appUrl } from "@/lib/server/env";
 import { buttonClass } from "@/ui/button";
 import { CopyField } from "@/ui/client";
@@ -31,7 +32,11 @@ export default async function TeamPage() {
         <Card className="mb-4">
           <CardHeader
             title="Inviter un collaborateur"
-            description="Sans service d'e-mail configuré, l'invitation prend la forme d'un lien à transmettre vous-même. Il expire après 7 jours."
+            description={
+              emailEnabled()
+                ? "L'invitation part par e-mail ; le lien reste affiché si vous préférez le transmettre vous-même. Il expire après 7 jours."
+                : "Sans service d'e-mail configuré, l'invitation prend la forme d'un lien à transmettre vous-même. Il expire après 7 jours."
+            }
           />
           <InviteForm roles={roles} />
         </Card>
