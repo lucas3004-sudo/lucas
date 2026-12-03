@@ -39,39 +39,51 @@ Objectif mesuré : **carte dans le Wallet en moins de 10 secondes, 2 appuis maxi
 - **Un seul champ** : e-mail OU téléphone, détection automatique de ce qui est tapé ;
   `autocomplete="tel"` / `autocomplete="email"` pour un remplissage en 1 appui.
 - Prénom facultatif (champ replié « Ajouter mon prénom »).
+- Ton : le site et l'espace commerçant tutoient le commerçant ; les pages du client final le vouvoient.
 - Détection du téléphone : **seulement** Apple Wallet sur iPhone, **seulement** Google Wallet sur
   Android, carte web sur ordinateur ou si les clés manquent.
 - Appui 1 : remplir (saisie auto). Appui 2 : « Ajouter à mon Wallet ».
-- RGPD léger mais conforme : une ligne sous le bouton (« En ajoutant la carte, tu acceptes
-  que [commerce] t'envoie des infos sur ta carte. Données en UE, suppression en 1 clic. »
-  + lien politique). Le consentement aux **offres promotionnelles** est une case séparée,
-  non pré-cochée (obligation CNIL pour la prospection par e-mail/SMS). Les notifications Wallet
-  liées à la carte relèvent du service demandé ; le client peut les couper depuis le Wallet.
+- RGPD léger mais conforme : une ligne sous le bouton, au **vouvoiement** (le commerce parle à ses
+  clients) : « Votre carte reçoit les nouvelles et offres de [commerce] dans votre Wallet.
+  Données en UE, suppression en 1 clic. » + lien vers la politique. Les notifications Wallet
+  (offres comprises) font partie du service demandé et se coupent à tout moment depuis le Wallet
+  ou la carte. Une case **séparée, non pré-cochée**, est demandée seulement pour recevoir des
+  offres par **e-mail ou SMS** (règle CNIL sur la prospection). *À faire valider par un juriste
+  avant le lancement.*
 - Anniversaire demandé plus tard (notification « Dis-nous ta date d'anniversaire, on t'offre… »).
 - Récupération : « J'ai changé de téléphone » → code envoyé par e-mail ou SMS → carte réinstallée.
-- Jeu à l'inscription (formule Pro+) : roue ou carte à gratter avec un cadeau de bienvenue.
+- Jeu à l'inscription (formules Pro et Premium) : roue ou carte à gratter avec un cadeau de bienvenue.
+- **Android soigné autant que l'iPhone** (environ 2 téléphones sur 3 sous Android en France selon StatCounter, source secondaire) ; aucune pop-up de relance.
+- Sticker NFC = simple tag qui ouvre la page d'inscription (le NFC du Wallet demande un certificat
+  Apple spécial obtenu sur dossier, hors périmètre).
 
 ## 5. Types de cartes
 | Type | Fonctionnement | Formules |
 |---|---|---|
 | Tampons | X tampons = 1 récompense (ex. 10e café offert) | Toutes |
 | Points | X points par passage ou par euro, paliers de récompenses | Toutes |
-| Cashback | % du montant crédité en cagnotte, utilisable plus tard | Pro+ |
-| Réduction / membre | Remise permanente ou niveau VIP | Pro+ |
-| Niveaux VIP | Bronze, Argent, Or automatiques selon passages | Pro+ |
+| Cashback | % du montant crédité en cagnotte, utilisable plus tard | Pro et Premium |
+| Réduction / membre | Remise permanente ou niveau VIP | Pro et Premium |
+| Niveaux VIP | Bronze, Argent, Or automatiques selon passages | Pro et Premium |
 
 **Modèles par métier** (1 clic : carte, récompense, couleurs, affiche, 5 offres prêtes) :
-restaurant, café, boulangerie, coiffeur, barbier, institut de beauté, onglerie, snack/fast-food,
+Récompenses **courtes par défaut** (5 à 8 tampons selon le métier : 65 % des Français préfèrent
+des petites récompenses rapides). Chaque modèle fournit aussi **la phrase à dire au comptoir**.
+Métiers : restaurant, café, boulangerie, coiffeur, barbier, institut de beauté, onglerie, snack/fast-food,
 pizzeria, boutique de vêtements, fleuriste, caviste, librairie, pressing, salle de sport, autre.
 La carte se modifie **sans réimprimer l'affiche** (le QR de l'affiche pointe vers une adresse fixe).
 
 ## 6. Scanner (commerçant et employés)
 - Page « Scanner » de l'espace commerçant, installable (PWA), caméra du navigateur
   (`@zxing/browser`). Saisie manuelle du code de secours.
-- Après scan : nom/prénom, solde, niveau, bouton « +1 tampon » (ou montant pour points/cashback),
+- Après scan : nom/prénom, solde, niveau, bouton « +1 tampon » avec **choix du nombre** (+2, +3… si
+  le client a pris plusieurs produits) ou montant pour points/cashback,
   bouton « Remettre la récompense ». Annulation possible pendant 5 minutes.
 - Contrôles côté serveur : signature HMAC, carte du bon commerce, délai minimum, rôle autorisé.
-- Journal de chaque opération (qui, quand, quelle carte) pour le commerçant.
+- Journal de chaque opération (qui, quand, quelle carte) pour le commerçant, et nombre de scans
+  par employé.
+- Tampon manuel de secours (client retrouvé par prénom ou téléphone) si la carte ne s'affiche pas.
+- Rien à télécharger pour l'équipe : page web installable, testée sur iPhone et Android à chaque version.
 
 ## 7. Notifications (notre arme principale)
 Types :
@@ -81,16 +93,30 @@ Types :
   visites : coupe toutes les 4 semaines → rappel à 4 semaines) ; heures creuses ; fêtes
   (Saint-Valentin, fête des mères, fête des pères, Noël, rentrée, Halloween…) ; demande d'avis ;
   parrainage.
-- **Géolocalisées** : passage près du commerce (positions dans la carte Apple, jusqu'à 10 lieux).
+- **Géolocalisées** : passage près du commerce : jusqu'à 10 lieux dans la carte Apple (`locations`,
+  texte choisi par le commerçant) et Google (`merchantLocations`, texte choisi par Google). C'est une
+  suggestion sur l'écran verrouillé, pas une vraie notification.
 Canaux : Apple Wallet (mise à jour du pass + APNs), Google Wallet (messages), carte web
 (Web Push si accepté), e-mail/SMS en option payante plus tard.
+En phases 2 à 4, sans clés Wallet, les notifications partent par la carte web (Web Push, iPhone
+seulement si la carte est ajoutée à l'écran d'accueil) ; elles sont stockées et rejouées vers les
+Wallets dès la phase 5.
 **Garde-fou anti-spam** réglable : par défaut **1 notification promotionnelle par client tous les
 2 jours** ; les notifications de service (tampon reçu, récompense gagnée) ne comptent pas.
-Plages silencieuses (pas d'envoi entre 21 h et 9 h). Résultats par notification : envoyées,
+**Plafond absolu : 3 notifications par carte et par 24 h, tous types confondus** (limite
+de Google Wallet lue via des extraits de sa documentation, à relire en phase 5 ; appliquée aussi à
+Apple). Les suggestions géolocalisées ne comptent pas : ce sont Apple et Google qui les déclenchent. Au-delà, le message est ajouté à la carte
+sans notification.
+Plages silencieuses (pas d'envoi entre 21 h et 9 h). Mises à jour rapprochées regroupées.
+Apple : un champ « Message » dédié au dos de la carte, avec `changeMessage`, qui change à chaque envoi.
+⚠️ Le guide de design d'Apple déconseille ce mécanisme pour le marketing (aucune validation Apple
+n'existe pour les cartes, le risque est que le client coupe les mises à jour) : les offres restent
+rares (garde-fou) et toujours liées à la carte (récompense, avantage client), jamais de pub générique. Résultats par notification : envoyées,
 clients revenus dans les 7 jours, argent rapporté estimé.
 Règles détaillées Apple/Google : voir ETUDE-CONCURRENCE.md, partie « Règles des Wallets ».
 
 ## 8. Tableau de bord commerçant
+Chiffres **en temps réel** (mis à jour à chaque scan, sans recharger la page).
 Accueil : 4 chiffres du mois comparés au mois dernier
 1. clients revenus grâce à la carte ; 2. **argent rapporté** (passages × panier moyen indiqué par le
 commerçant) ; 3. nouvelles cartes ; 4. taux de retour.
@@ -100,7 +126,9 @@ Scanner, Nouvelle offre, Mon affiche.
 Pages : Mes clients (liste, passages, dernière visite, niveau VIP, top 10) · Clients à relancer ·
 Notifications et offres (avec résultats) · Parrainage · Avis · Statistiques (jours et heures
 d'affluence, fréquence de visite) · Employés · Ma carte · Kit de communication · Abonnement.
-Rapport mensuel envoyé par e-mail le 1er du mois.
+Rapport mensuel envoyé par e-mail le 1er du mois (toutes formules ; version détaillée par boutique
+et comparaisons sur 12 mois en Premium = « rapports avancés »). Export CSV avec choix des dates et
+des champs (toutes formules).
 
 ## 9. Croissance et jeu
 - Cadeau de bienvenue, roue ou carte à gratter (gains et probabilités réglés par le commerçant,
@@ -135,8 +163,17 @@ ajoutée) pour réécrire une offre dans le ton du commerce. Sans clé : uniquem
 | Club du quartier, rapports avancés | — | — | ✔ |
 Blocage propre : la fonction reste visible avec un cadenas et un bouton « Passer à Pro » ;
 le serveur refuse aussi l'action (pas seulement l'interface).
+Résiliation en 1 clic depuis l'espace commerçant (portail Stripe), sans appel ni e-mail.
+Les limites de cartes et d'accès (1/3/10 cartes, 2/10/50 accès) sont celles fixées par le fondateur ;
+notre différence porte sur le prix, l'essai et les fonctions.
 Fin d'essai sans paiement : les cartes des clients continuent de fonctionner en lecture
 (jamais de carte « cassée » chez le client), mais plus de crédit ni de notification.
+
+## 12 bis. Site vitrine
+Notre propre identité. Sections : la promesse (faire revenir les clients, l'argent rapporté en
+euros) ; comment ça marche en 3 étapes ; une démo (carte de démo à ajouter soi-même) ; pages par
+métier ; tarifs ; FAQ ; bouton « Essai gratuit 30 jours ». **Aucun faux avis ni faux témoignage** :
+emplacements vides tant qu'il n'y a pas de vrais commerçants (avec leur accord écrit).
 
 ## 13. Choix techniques
 - Next.js (App Router, TypeScript), Tailwind CSS, shadcn/ui ; PWA pour l'espace commerçant.
@@ -166,8 +203,8 @@ partout, pour voir le tableau de bord rempli. Jamais mélangé aux vraies donné
 | Phase | Contenu |
 |---|---|
 | 0 | Étude de la concurrence, noms, ce cahier des charges |
-| 1 | Projet, base de données, connexion commerçant, carte avec modèles par métier, inscription client ultra-rapide, carte web, scanner, tampons et points, récompenses |
-| 2 | Tableau de bord, notifications manuelles, employés, affiche QR et kit de communication |
+| 1 | Projet, base de données, connexion commerçant, carte avec modèles par métier, inscription client ultra-rapide, carte web, scanner, tampons et points, récompenses, RGPD côté client (consentement, politique, suppression de la carte), données de démo |
+| 2 | Tableau de bord en temps réel, notifications manuelles et programmées (carte web), modèles de textes, employés, affiche QR et kit de communication, export CSV |
 | 3 | Abonnements Stripe, blocage par formule, site vitrine |
-| 4 | Notifications automatiques et géolocalisées, assistant d'actions, jeu et VIP, parrainage, avis, club du quartier, rapport mensuel |
+| 4 | Notifications automatiques et géolocalisées, assistant d'actions, jeu et VIP, parrainage, avis, club du quartier, rapport mensuel, rédaction par IA (si clé) |
 | 5 | Apple Wallet et Google Wallet (guide pas à pas), mise en ligne Vercel |

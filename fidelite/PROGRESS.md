@@ -20,7 +20,7 @@ Règle : une fonctionnalité n'est marquée terminée que si elle est testée.
   Revoila (liens dans ETUDE-CONCURRENCE.md), que la session n'a pas pu ouvrir.
 
 ## Journal
-- 2026-12-03 — Phase 0 : 6 agents de recherche en parallèle (Revoila, réseaux et pubs, autres
+- 2026-12-03 — Phase 0 terminée, relue par un agent relecteur (corrections appliquées). 6 agents de recherche : 6 agents de recherche en parallèle (Revoila, réseaux et pubs, autres
   concurrents, avis des commerçants, règles Apple/Google Wallet, noms de domaine). Le réseau de
   la session bloque revoila.app, Instagram, Facebook et les registres de domaines en direct :
   les faits viennent des extraits de recherche et sont marqués « à revérifier » quand c'est le cas.
